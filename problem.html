@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeFix AI | Complete Life Assistant</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%236c63ff'/%3E%3Cpath d='M50 30 L70 45 L65 70 L35 70 L30 45 Z' fill='white' opacity='0.95'/%3E%3Ccircle cx='50' cy='52' r='6' fill='%236c63ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+:root {
+  --bg: #05050C;
+  --sidebar-bg: #0A0A14;
+  --surface: #11111D;
+  --surface2: #18182A;
+  --surface3: #212136;
+  --border: rgba(255,255,255,0.05);
+  --border2: rgba(255,255,255,0.08);
+  --accent: #6C63FF;
+  --accent-soft: rgba(108,99,255,0.12);
+  --accent2: #FF5F9E;
+  --accent3: #2CE6B6;
+  --text: #EDEDF5;
+  --text2: #A0A0C0;
+  --text3: #606088;
+  --sidebar-w: 270px;
+  --user-bubble: #1A1A2C;
+  --ai-bubble: #0F0F1A;
+}
+
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; }
+
+.sidebar { width: var(--sidebar-w); background: var(--sidebar-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; transition: transform 0.3s; z-index: 50; position: relative; }
+.sidebar.collapsed { width: 0; transform: translateX(-100%); overflow: hidden; }
+.sidebar-top { padding: 20px 16px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.logo { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.btn-icon { width: 34px; height: 34px; border-radius: 10px; background: none; border: 1px solid var(--border); color: var(--text2); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.btn-icon:hover { background: var(--surface2); color: var(--text); }
+.btn-new-chat { margin: 14px 14px 10px; background: var(--accent-soft); border: 1px solid rgba(108,99,255,0.25); color: var(--accent); padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; width: calc(100% - 28px); }
+.btn-new-chat:hover { background: rgba(108,99,255,0.22); }
+.sidebar-search { margin: 0 14px 12px; position: relative; }
+.sidebar-search input { width: 100%; padding: 8px 12px 8px 32px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 13px; outline: none; }
+.sidebar-search .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 12px; }
+.chat-section-label { font-size: 10px; font-weight: 600; letter-spacing: 1px; color: var(--text3); text-transform: uppercase; padding: 8px 18px 4px; }
+.chat-list { flex: 1; overflow-y: auto; padding: 0 10px; }
+.chat-list::-webkit-scrollbar { width: 4px; }
+.chat-list::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 4px; }
+.chat-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; cursor: pointer; transition: background 0.15s; margin-bottom: 2px; }
+.chat-item:hover { background: var(--surface2); }
+.chat-item.active { background: var(--surface2); border: 1px solid var(--border2); }
+.chat-item-text { font-size: 13px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.sidebar-bottom { border-top: 1px solid var(--border); padding: 12px; }
+.user-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; transition: background 0.2s; }
+.user-row:hover { background: var(--surface2); }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; }
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.user-plan { font-size: 10px; color: var(--text3); }
+
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+.topbar { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--border); background: rgba(5,5,12,0.85); backdrop-filter: blur(12px); flex-shrink: 0; }
+.topbar-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; flex: 1; color: var(--text2); }
+.cat-tabs { display: flex; gap: 8px; overflow-x: auto; }
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab { background: none; border: 1px solid var(--border); color: var(--text3); padding: 5px 14px; border-radius: 40px; font-size: 12px; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+.cat-tab:hover { color: var(--text2); border-color: var(--border2); }
+.cat-tab.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(108,99,255,0.4); }
+.btn-login { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: #fff; padding: 6px 18px; border-radius: 40px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+.chat-area { flex: 1; overflow-y: auto; padding: 32px 24px 24px; display: flex; flex-direction: column; gap: 24px; scroll-behavior: smooth; }
+.chat-area::-webkit-scrollbar { width: 5px; }
+.chat-area::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 10px; }
+
+.welcome { margin: auto; text-align: center; max-width: 620px; animation: fadeIn 0.5s ease; }
+.welcome-icon { width: 80px; height: 80px; border-radius: 28px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; margin: 0 auto 22px; font-size: 36px; }
+.welcome h1 { font-family: 'Syne', sans-serif; font-size: clamp(28px, 4vw, 40px); font-weight: 800; margin-bottom: 12px; }
+.welcome h1 span { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.welcome p { color: var(--text2); font-size: 15px; line-height: 1.7; margin-bottom: 28px; }
+.suggestion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
+.suggestion-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; cursor: pointer; transition: all 0.2s; }
+.suggestion-card:hover { border-color: rgba(108,99,255,0.4); background: var(--surface2); transform: translateY(-2px); }
+.suggestion-card .s-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.suggestion-card .s-sub { font-size: 12px; color: var(--text3); line-height: 1.4; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+.msg-row { display: flex; gap: 12px; max-width: 880px; width: 100%; margin: 0 auto; animation: fadeIn 0.3s ease; }
+.msg-row.user { flex-direction: row-reverse; }
+.msg-avatar { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+.msg-avatar.ai { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+.msg-avatar.user { background: var(--surface3); color: var(--text2); }
+.msg-bubble { padding: 14px 20px; border-radius: 20px; font-size: 15px; line-height: 1.65; max-width: calc(100% - 52px); }
+.msg-bubble.user { background: var(--user-bubble); border: 1px solid var(--border2); border-bottom-right-radius: 5px; }
+.msg-bubble.ai { background: var(--ai-bubble); border: 1px solid var(--border); border-bottom-left-radius: 5px; }
+.solution-card .sol-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.sol-badge { font-size: 10px; font-weight: 600; letter-spacing: 0.5px; padding: 3px 10px; border-radius: 40px; text-transform: uppercase; }
+.sol-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+.sol-steps { margin-bottom: 18px; }
+.sol-step { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start; }
+.sol-num { min-width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; }
+.sol-step-text { font-size: 14px; line-height: 1.65; padding-top: 2px; }
+.sol-tips { background: rgba(44,230,182,0.06); border: 1px solid rgba(44,230,182,0.2); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; }
+.sol-tips-label { color: var(--accent3); font-size: 11px; font-weight: 600; margin-bottom: 6px; }
+.sol-motivation { border-left: 2px solid var(--accent); padding-left: 14px; color: var(--text2); font-size: 14px; margin-bottom: 16px; }
+.sol-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.sol-btn { background: var(--surface2); border: 1px solid var(--border2); color: var(--text2); padding: 6px 14px; border-radius: 30px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
+.sol-btn:hover { color: var(--text); border-color: var(--accent); }
+.sol-btn.primary { background: var(--accent-soft); color: var(--accent); }
+
+.typing { display: flex; gap: 6px; align-items: center; padding: 12px 20px; background: var(--ai-bubble); border: 1px solid var(--border); border-radius: 20px; border-bottom-left-radius: 5px; width: fit-content; }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); animation: blink 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 0%,80%,100% { opacity: 0.3; } 40% { opacity: 1; } }
+
+.input-bar { padding: 16px 24px 24px; background: var(--bg); border-top: 1px solid var(--border); flex-shrink: 0; }
+.input-wrapper { max-width: 880px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border2); border-radius: 24px; padding: 10px 16px; display: flex; align-items: flex-end; gap: 12px; }
+.input-wrapper:focus-within { border-color: rgba(108,99,255,0.5); }
+.chat-input { flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: 15px; resize: none; max-height: 140px; min-height: 24px; line-height: 1.6; font-family: 'DM Sans', sans-serif; }
+.btn-send { width: 38px; height: 38px; border-radius: 30px; background: var(--accent); border: none; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.btn-send:hover { background: #7d75ff; transform: scale(1.02); }
+.btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-mic2 { width: 38px; height: 38px; border-radius: 30px; background: none; border: 1px solid var(--border); color: var(--text3); cursor: pointer; transition: all 0.2s; }
+.btn-mic2:hover { color: var(--accent2); border-color: var(--accent2); }
+.btn-mic2.listening { color: var(--accent2); border-color: var(--accent2); background: rgba(255,95,158,0.1); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+.input-hint { text-align: center; margin-top: 8px; font-size: 11px; color: var(--text3); }
+
+.modal-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--surface); border: 1px solid var(--border2); border-radius: 28px; padding: 32px; width: 90%; max-width: 400px; transform: translateY(20px); transition: transform 0.3s; position: relative; }
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--text3); font-size: 18px; cursor: pointer; }
+.btn-full { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: #fff; border-radius: 40px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+.btn-google { width: 100%; padding: 10px; background: var(--surface2); border: 1px solid var(--border2); color: var(--text); border-radius: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.form-group { margin-bottom: 14px; }
+.form-group input { width: 100%; padding: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: 14px; outline: none; }
+.toast { position: fixed; bottom: 24px; right: 24px; z-index: 300; background: var(--surface2); border: 1px solid var(--border2); border-radius: 40px; padding: 12px 20px; display: flex; align-items: center; gap: 10px; transform: translateY(16px); opacity: 0; transition: all 0.3s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateY(0); pointer-events: all; }
+@media (max-width: 680px) { .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); z-index: 100; } .sidebar.mobile-open { transform: translateX(0); } .suggestion-grid { grid-template-columns: 1fr; } .cat-tabs { display: none; } }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-top"><div class="logo">LifeFix AI</div><button class="btn-icon" onclick="toggleSidebar()"><i class="fas fa-chevron-left"></i></button></div>
+  <button class="btn-new-chat" onclick="newChat()"><i class="fas fa-plus"></i> New Chat</button>
+  <div class="sidebar-search"><i class="fas fa-search search-icon"></i><input type="text" placeholder="Search chats" id="chat-search" oninput="filterChats(this.value)"></div>
+  <div class="chat-section-label">Recent</div>
+  <div class="chat-list" id="chat-list"></div>
+  <div class="sidebar-bottom"><div class="user-row" onclick="openLogin()"><div class="avatar" id="user-avatar">?</div><div class="user-info"><div class="user-name" id="user-name-display">Guest</div><div class="user-plan" id="user-plan-display">Sign in</div></div><i class="fas fa-chevron-right" style="color:var(--text3);font-size:11px"></i></div></div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <button class="btn-icon" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="topbar-title" id="chat-title">New Conversation</div>
+    <div class="cat-tabs">
+      <button class="cat-tab" data-cat="All">All</button>
+      <button class="cat-tab" data-cat="Study">Study</button>
+      <button class="cat-tab" data-cat="Money">Money</button>
+      <button class="cat-tab" data-cat="Health">Health</button>
+      <button class="cat-tab" data-cat="Career">Career</button>
+      <button class="cat-tab" data-cat="Life">Life</button>
+    </div>
+    <button class="btn-login" id="login-btn" onclick="openLogin()"><i class="fas fa-user"></i> Login</button>
+  </header>
+
+  <div class="chat-area" id="chat-area">
+    <div class="welcome" id="welcome-screen">
+      <div class="welcome-icon">✧</div>
+      <h1>How can I <span>guide you</span> today?</h1>
+      <p>I provide detailed solutions for Study, Exams, Money, Health, Career, and Life challenges. Ask me anything in English, Urdu, or Roman Urdu.</p>
+      <div class="suggestion-grid">
+        <div class="suggestion-card" onclick="fillInput('Mujhe exams ke liye complete study timetable chahiye with daily routine')"><div class="s-title">Exam Study Plan</div><div class="s-sub">Complete daily timetable</div></div>
+        <div class="suggestion-card" onclick="fillInput('Main rozana paise bachana chahta hoon, detailed budget plan batao')"><div class="s-title">Money Saving Plan</div><div class="s-sub">Step by step budgeting</div></div>
+        <div class="suggestion-card" onclick="fillInput('I need a complete weight loss plan with diet and exercise for 30 days')"><div class="s-title">30 Day Health Plan</div><div class="s-sub">Diet, workout guide</div></div>
+        <div class="suggestion-card" onclick="fillInput('Career growth ka complete roadmap batao skills, networking aur job search')"><div class="s-title">Career Roadmap</div><div class="s-sub">Skills & job search guide</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-bar">
+    <div class="input-wrapper">
+      <textarea class="chat-input" id="chat-input" rows="1" placeholder="Ask anything - exam timetable, study plan, saving money, health, career, life advice..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <div class="input-actions"><button class="btn-mic2" id="mic-btn" onclick="toggleMic()"><i class="fas fa-microphone"></i></button><button class="btn-send" id="send-btn" onclick="sendMessage()"><i class="fas fa-arrow-up"></i></button></div>
+    </div>
+    <div class="input-hint">English • اردو • Roman Urdu — I'll respond in your language</div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="modal-overlay" onclick="closeLoginOutside(event)"><div class="modal"><button class="modal-close" onclick="closeLogin()"><i class="fas fa-times"></i></button><div style="text-align:center;margin-bottom:24px"><div style="width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:20px;display:flex;margin:0 auto 12px;align-items:center;justify-content:center;font-size:24px">✧</div><h2 style="font-family:'Syne'">LifeFix AI</h2></div><div id="login-form"><div class="form-group"><input type="email" id="login-email" placeholder="Email"></div><div class="form-group"><input type="password" id="login-password" placeholder="Password"></div><button class="btn-full" onclick="doLogin()">Sign In</button><div style="margin:14px 0;text-align:center;color:var(--text3)">or</div><button class="btn-google" onclick="doGoogleLogin()">Continue with Google</button></div><div id="signup-form" style="display:none"><div class="form-group"><input type="text" id="signup-name" placeholder="Full name"></div><div class="form-group"><input type="email" id="signup-email" placeholder="Email"></div><div class="form-group"><input type="password" id="signup-password" placeholder="Password (min 6)"></div><button class="btn-full" onclick="doSignup()">Create Account</button></div></div></div>
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toast-msg"></span></div>
+
+<script>
+let selectedCategory = 'All';
+let chatMessages = [];
+let allChats = JSON.parse(localStorage.getItem('lf_chats') || '[]');
+let currentChatId = null;
+let currentUser = JSON.parse(localStorage.getItem('lf_user') || 'null');
+let recognition = null;
+let isLoading = false;
+let lastTopicCategory = null;
+let lastProblemText = '';
+
+function escapeHtml(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showToast(msg) { const t=document.getElementById('toast'); document.getElementById('toast-msg').textContent=msg; t.classList.add('show'); clearTimeout(t._tid); t._tid=setTimeout(()=>t.classList.remove('show'),2800); }
+function scrollBottom() { const area=document.getElementById('chat-area'); if(area) area.scrollTop = area.scrollHeight; }
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,140)+'px'; }
+function toggleSidebar() { const s=document.getElementById('sidebar'); if(s.classList.contains('collapsed')) { s.classList.remove('collapsed'); if(window.innerWidth<680) s.classList.add('mobile-open'); } else { s.classList.add('collapsed'); if(window.innerWidth<680) s.classList.remove('mobile-open'); } }
+
+document.querySelectorAll('.cat-tab').forEach(tab=>{ tab.addEventListener('click',(e)=>{ e.stopPropagation(); selectedCategory=tab.getAttribute('data-cat'); document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active')); tab.classList.add('active'); showToast(`Focus: ${selectedCategory} category selected`); }); });
+
+function newChat(){ currentChatId=null; chatMessages=[]; lastTopicCategory=null; lastProblemText=''; document.getElementById('chat-title').textContent='New Conversation'; document.getElementById('chat-area').innerHTML=`<div class="welcome" id="welcome-screen"><div class="welcome-icon">✧</div><h1>How can I <span>guide you</span> today?</h1><p>I provide detailed solutions for Study, Exams, Money, Health, Career, and Life challenges. Ask me anything in English, Urdu, or Roman Urdu.</p><div class="suggestion-grid"><div class="suggestion-card" onclick="fillInput('Mujhe exams ke liye complete study timetable chahiye with daily routine')"><div class="s-title">Exam Study Plan</div><div class="s-sub">Complete daily timetable</div></div><div class="suggestion-card" onclick="fillInput('Main rozana paise bachana chahta hoon, detailed budget plan batao')"><div class="s-title">Money Saving Plan</div><div class="s-sub">Step by step budgeting</div></div><div class="suggestion-card" onclick="fillInput('I need a complete weight loss plan with diet and exercise for 30 days')"><div class="s-title">30 Day Health Plan</div><div class="s-sub">Diet, workout guide</div></div><div class="suggestion-card" onclick="fillInput('Career growth ka complete roadmap batao skills, networking aur job search')"><div class="s-title">Career Roadmap</div><div class="s-sub">Skills & job search guide</div></div></div></div>`; document.querySelectorAll('.chat-item').forEach(i=>i.classList.remove('active')); if(window.innerWidth<680) document.getElementById('sidebar').classList.add('collapsed'); }
+function fillInput(text){ const inp=document.getElementById('chat-input'); inp.value=text; autoResize(inp); inp.focus(); }
+
+function appendUserMsg(text){ const area=document.getElementById('chat-area'); const initial=currentUser?currentUser.name.charAt(0).toUpperCase():'G'; area.innerHTML+=`<div class="msg-row user"><div class="msg-avatar user">${initial}</div><div class="msg-bubble user">${escapeHtml(text)}</div></div>`; scrollBottom(); }
+function appendAISolution(data, isFollowUp){ 
+  const catColors={Study:'#6C63FF',Money:'#2CE6B6',Health:'#FF5F9E',Career:'#FFB86C',Life:'#A78BFA'}; 
+  const col=catColors[data.category]||'#6C63FF'; 
+  const id='sol_'+Date.now(); 
+  const stepsHtml=(data.steps||[]).map((s,i)=>`<div class="sol-step"><div class="sol-num">${i+1}</div><div class="sol-step-text">${escapeHtml(s)}</div></div>`).join(''); 
+  const followUpMessage = data.followUpMessage || '';
+  document.getElementById('chat-area').innerHTML+=`<div class="msg-row ai" id="${id}"><div class="msg-avatar ai">✦</div><div class="msg-bubble ai solution-card"><div class="sol-header"><span class="sol-badge" style="background:${col}20;color:${col}">${data.category||'Life'}</span><span class="sol-title">${escapeHtml(data.title)}</span></div><div class="sol-steps">${stepsHtml}</div>${data.tips?`<div class="sol-tips"><div class="sol-tips-label">PRO TIPS</div><p>${escapeHtml(data.tips)}</p></div>`:''}${data.motivation?`<div class="sol-motivation">✧ ${escapeHtml(data.motivation)}</div>`:''}${followUpMessage?`<div class="sol-motivation" style="border-left-color:var(--accent3);color:var(--accent3);">💬 ${escapeHtml(followUpMessage)}</div>`:''}<div class="sol-actions"><button class="sol-btn primary" onclick="showToast('Solution saved to your library')"><i class="fas fa-bookmark"></i> Save Plan</button><button class="sol-btn" onclick="copySolution('${id}')"><i class="fas fa-copy"></i> Copy</button><button class="sol-btn" onclick="fillInput('Tell me more about this solution')"><i class="fas fa-comment-dots"></i> Ask More</button></div></div></div>`; 
+  scrollBottom(); 
+}
+function copySolution(id){ const el=document.getElementById(id); if(el){ const txt=el.innerText; navigator.clipboard.writeText(txt).then(()=>showToast('Copied to clipboard!')); } }
+function showTyping(){ const id='typing_'+Date.now(); document.getElementById('chat-area').innerHTML+=`<div class="msg-row ai" id="${id}"><div class="msg-avatar ai">✦</div><div class="typing"><span></span><span></span><span></span></div></div>`; scrollBottom(); return id; }
+function removeTyping(id){ const el=document.getElementById(id); if(el) el.remove(); }
+function saveCurrentChat(problem,solution){ if(!currentChatId) currentChatId=Date.now(); const existing=allChats.findIndex(c=>c.id===currentChatId); const entry={id:currentChatId,title:problem.substring(0,48),category:solution.category||'Life',date:new Date().toLocaleDateString()}; if(existing>=0) allChats[existing]=entry; else allChats.unshift(entry); localStorage.setItem('lf_chats',JSON.stringify(allChats)); renderChatList(); }
+function renderChatList(filter=''){ const list=document.getElementById('chat-list'); const filtered=allChats.filter(c=>c.title.toLowerCase().includes(filter.toLowerCase())); list.innerHTML=filtered.length?filtered.map(c=>`<div class="chat-item ${c.id===currentChatId?'active':''}" onclick="loadChat(${c.id})"><span class="chat-item-text">${escapeHtml(c.title)}</span></div>`).join(''):`<div style="padding:18px;color:var(--text3);text-align:center">No chats yet</div>`; }
+function filterChats(val){ renderChatList(val); }
+function loadChat(id){ showToast('Conversation loaded'); newChat(); currentChatId=id; }
+
+function detectLanguage(text){
+  if(/[\u0600-\u06FF]/.test(text)) return 'urdu';
+  if(/[a-zA-Z]+\s+(hai|hoon|chahta|main|tum|ap|ko|ka|ki|ho|gaya|raha|rahi|karo|karna|banao|banana|paisa|parhai)/i.test(text)) return 'roman urdu';
+  return 'english';
+}
+
+function generateFollowUpResponse(lastCat, lang, originalProblem){
+  const responses = {
+    Study: {
+      english: { message: "Great! I'm glad the study plan was helpful. If you need a more detailed schedule for specific subjects, exam strategies, or help with time management, just let me know. I'm here to support you throughout your preparation!" },
+      'roman urdu': { message: "Bohat achha! Mujhe khushi hai ke study plan aap ko pasand aaya. Agar aap ko kisi specific subject ka detailed schedule chahiye, exam strategies, ya time management mein help chahiye to batao. Main aap ki preparation mein support ke liye hazir hoon!" },
+      urdu: { message: "بہت اچھا! مجھے خوشی ہے کہ اسٹڈی پلان آپ کو پسند آیا۔ اگر آپ کو کسی مخصوص سبجیکٹ کا تفصیلی شیڈول چاہیے، امتحانی حکمت عملی، یا ٹائم مینجمنٹ میں مدد چاہیے تو بتائیں۔ میں آپ کی تیاری میں سپورٹ کے لیے حاضر ہوں!" }
+    },
+    Money: {
+      english: { message: "Excellent! I'm happy the saving plan makes sense to you. Would you like me to explain investment options, emergency fund strategies, or help create a custom monthly budget template? Just ask!" },
+      'roman urdu': { message: "Shandaar! Mujhe khushi hai ke bachat plan aap ko samajh aaya. Kya aap investment options, emergency fund strategies, ya custom monthly budget template banana chahte hain? Zaroor poochiye!" },
+      urdu: { message: "شاندار! مجھے خوشی ہے کہ بچت کا منصوبہ آپ کو سمجھ آیا۔ کیا آپ سرمایہ کاری کے اختیارات، ایمرجنسی فنڈ کی حکمت عملی، یا ماہانہ بجٹ ٹیمپلیٹ بنانا چاہتے ہیں؟ ضرور پوچھیے!" }
+    },
+    Health: {
+      english: { message: "Wonderful! Taking charge of your health is the best decision. Do you want a detailed meal plan, workout routine for beginners, or tips for staying motivated? I can help with all of that!" },
+      'roman urdu': { message: "Behtareen! Apni sehat ka khayal rakhna sab se acha faisla hai. Kya aap detailed meal plan chahte hain, beginners ke liye workout routine, ya motivated rehne ke tips? Main sab mein madad kar sakta hoon!" },
+      urdu: { message: "بہترین! اپنی صحت کا خیال رکھنا سب سے اچھا فیصلہ ہے۔ کیا آپ تفصیلی کھانے کا منصوبہ چاہتے ہیں، ابتدائیوں کے لیے ورزش کا معمول، یا متحرک رہنے کے طریقے؟ میں سب میں مدد کر سکتا ہوں!" }
+    },
+    Career: {
+      english: { message: "Great! Investing in your career is smart. Do you want help with resume writing, interview preparation, LinkedIn optimization, or finding online courses for skill development? Let me know!" },
+      'roman urdu': { message: "Acha hai! Apne career mein investment karna bohat aqalmandi hai. Kya aap resume writing, interview preparation, LinkedIn optimization, ya skill development ke liye online courses mein help chahte hain? Zaroor batao!" },
+      urdu: { message: "اچھا ہے! اپنے کیریئر میں سرمایہ کاری کرنا بہت عقلمندی ہے۔ کیا آپ ریزیوم رائٹنگ، انٹرویو کی تیاری، لنکڈ ان آپٹیمائزیشن، یا سکل ڈیولپمنٹ کے لیے آن لائن کورسز میں مدد چاہتے ہیں؟ ضرور بتائیں!" }
+    },
+    Life: {
+      english: { message: "I'm here whenever you need me. Whether it's stress management, productivity tips, goal setting, or just someone to talk to - feel free to ask anything. How can I help you further today?" },
+      'roman urdu': { message: "Main jab bhi aap ko zaroorat ho yahan hoon. Chahe stress management ho, productivity tips, goal setting, ya bas kisi se baat karni ho - kuch bhi poochiye. Aaj main aur kya madad kar sakta hoon?" },
+      urdu: { message: "میں جب بھی آپ کو ضرورت ہو یہاں ہوں۔ چاہے سٹریس مینجمنٹ ہو، پروڈکٹیویٹی ٹپس، گول سیٹنگ، یا بس کسی سے بات کرنی ہو - کچھ بھی پوچھیے۔ آج میں اور کیا مدد کر سکتا ہوں؟" }
+    }
+  };
+  const catData = responses[lastCat] || responses.Life;
+  return (catData[lang] || catData.english).message;
+}
+
+function getDetailedSolution(query, category, isFollowUp=false, originalProblem=''){
+  const lang = detectLanguage(query);
+  const lowerQ = query.toLowerCase();
+  
+  // Check if user is saying thanks, ok, done, perfect, etc.
+  if(isFollowUp && (lowerQ.includes('ok') || lowerQ.includes('done') || lowerQ.includes('thanks') || lowerQ.includes('thank') || lowerQ.includes('perfect') || lowerQ.includes('good') || lowerQ === 'ok' || lowerQ === 'okay')){
+    const followMsg = generateFollowUpResponse(lastTopicCategory || category, lang, originalProblem);
+    return {
+      title: lang==='urdu'?'آگے کا راستہ':(lang==='roman urdu'?'Agay ka rasta':'Next Steps'),
+      category: lastTopicCategory || category,
+      steps: lang==='urdu'?['اپنی پیش رفت کا جائزہ لیں', 'کمزور علاقوں پر توجہ دیں', 'ہفتہ وار اہداف مقرر کریں', 'کامیابی کا جشن منائیں']:(lang==='roman urdu'?['Apni pishraft ka jaiza lein', 'Kamzor ilaqon par tawajjo dein', 'Haftawar ahdaaf muqarrar karein', 'Kamyabi ka jashn manayein']:['Review your progress', 'Focus on weak areas', 'Set weekly goals', 'Celebrate small wins']),
+      tips: lang==='urdu'?'مستقل مزاجی کامیابی کی کلید ہے':(lang==='roman urdu'?'Musalsal mizaji kamyabi ki kunji hai':'Consistency is the key to success'),
+      motivation: lang==='urdu'?'آپ نے بہت اچھا کیا! میں ہمیشہ آپ کی مدد کے لیے حاضر ہوں۔':(lang==='roman urdu'?'Aap ne bohat acha kiya! Main hamesha aap ki madad ke liye hazir hoon.':'You did great! I am always here to help you.'),
+      followUpMessage: followMsg
+    };
+  }
+  
+  // STUDY/EXAM TIMETABLE - General for all exams
+  if(category === 'Study' || lowerQ.includes('study') || lowerQ.includes('exam') || lowerQ.includes('timetable') || lowerQ.includes('schedule') || lowerQ.includes('parhai')){
+    return {
+      title: lang==='urdu'?'مکمل امتحانی مطالعہ کا نظام':(lang==='roman urdu'?'Mukammal imtahani mutalia ka nizam':'Complete Exam Study Timetable'),
+      category: 'Study',
+      steps: lang==='urdu'?
+        ['صبح 6 بجے اٹھیں اور صبح 7 تک ہلکا جائزہ لیں','صبح 7 سے 9: مشکل مضامین (ریاضی، سائنس) پڑھیں','صبح 9 سے 9:30: ناشتہ اور آرام','صبح 9:30 سے 12:30: تین مضامین کا گہرائی سے مطالعہ','دوپہر 12:30 سے 1:30: دوپہر کا کھانا اور آرام','دوپہر 1:30 سے 3:30: پچھلے اسباق کا اعادہ (ریویژن)','دوپہر 3:30 سے 5: پریکٹس پیپرز اور ٹیسٹ','شام 5 سے 6: چائے، واک اور آرام','شام 6 سے 8: کمزور مضامین پر توجہ','رات 8 سے 9: رات کا کھانا','رات 9 سے 10: آج پڑھے ہوئے سبق کا خلاصہ بنائیں','رات 10 سے 6: نیند (8 گھنٹے ضروری)']:
+      (lang==='roman urdu'?
+        ['Subah 6 baje uthein aur subah 7 tak halka jaiza lein','Subah 7 se 9: Mushkil mazameen (Math, Science) parhein','Subah 9 se 9:30: Nashta aur aaram','Subah 9:30 se 12:30: Teen mazameen ka gehraai se mutalia','Dopahar 12:30 se 1:30: Lunch aur aaram','Dopahar 1:30 se 3:30: Pichlay asbaaq ka aada (revision)','Dopahar 3:30 se 5: Practice papers aur test','Shaam 5 se 6: Chai, walk aur aaram','Shaam 6 se 8: Kamzor mazameen par tawajjo','Raat 8 se 9: Dinner','Raat 9 se 10: Aaj parhay hue sabaq ka khulasa banayein','Raat 10 se 6: Neend (8 ghante zaroori)']:
+        ['Wake up at 6 AM, light review until 7 AM','7-9 AM: Study difficult subjects (Math, Science)','9-9:30 AM: Breakfast and rest','9:30 AM-12:30 PM: Deep study of 3 subjects','12:30-1:30 PM: Lunch and break','1:30-3:30 PM: Revision of previous lessons','3:30-5 PM: Practice papers and tests','5-6 PM: Tea, walk and rest','6-8 PM: Focus on weak subjects','8-9 PM: Dinner','9-10 PM: Make summary of today\'s lessons','10 PM-6 AM: Sleep (8 hours essential)']),
+      tips: lang==='urdu'?'ہر 45 منٹ بعد 10 منٹ کا وقفہ لیں۔ پانی پیتے رہیں۔ نیند پوری کریں۔ پچھلے مضامین کا اعادہ ضروری ہے۔':(lang==='roman urdu'?'Har 45 minute baad 10 minute ka break lein. Pani pite rahein. Neend poori karein. Pichlay mazameen ka aada zaroori hai.':'Take a 10-minute break every 45 minutes. Stay hydrated. Get complete sleep. Revision is essential.'),
+      motivation: lang==='urdu'?'مستقل مزاجی سے پڑھائی کریں۔ چھوٹی چھوٹی روزانہ کی بہتری بڑی کامیابی لاتی ہے۔ میں آپ کی ہر ممکن مدد کے لیے حاضر ہوں!':(lang==='roman urdu'?'Musalsal mizaji se parhai karein. Choti choti rozana ki behtari badi kamyabi lati hai. Main aap ki har mumkin madad ke liye hazir hoon!':'Study with consistency. Small daily improvements lead to big success. I am always here to help you!'),
+      followUpMessage: lang==='urdu'?'یہ مطالعہ کا نظام العمل ہے۔ کیا آپ کسی خاص مضمون کے لیے مزید تفصیلی رہنمائی چاہیں گے؟':(lang==='roman urdu'?'Yeh mutalia ka nizam-e-amal hai. Kya aap kisi khas mazmoon ke liye mazeed tafseeli rehnumai chahenge?':'This is your study action plan. Would you like more detailed guidance for any specific subject?')
+    };
+  }
+  
+  // MONEY - Budget and Saving
+  if(category === 'Money' || lowerQ.includes('paisa') || lowerQ.includes('save') || lowerQ.includes('budget') || lowerQ.includes('bachat')){
+    return {
+      title: lang==='urdu'?'روزانہ بچت اور بجٹ کا مکمل منصوبہ':(lang==='roman urdu'?'Rozana bachat aur budget ka mukammal mansooba':'Complete Daily Saving & Budget Plan'),
+      category: 'Money',
+      steps: lang==='urdu'?
+        ['اپنی تمام آمدنی اور اخراجات لکھیں','ضروری اخراجات (خوراک، بجلی، پانی، کرایہ) الگ کریں','غیر ضروری اخراجات (تفریح، باہر کھانا، شاپنگ) کم کریں','ہر ماہ آمدنی کا 20% بچت کھاتے میں ڈالیں','ہر خریداری سے پہلے 24 گھنٹے انتظار کریں','ماہانہ بجٹ بنائیں اور اس پر سختی سے عمل کریں','بچت کو تین حصوں میں تقسیم کریں: ایمرجنسی، لمبی مدت، تفریح']:
+      (lang==='roman urdu'?
+        ['Apni tamam aamdani aur kharchay likhein','Zaroori kharchay (khana, bijli, pani, kiraya) alag karein','Ghair zaroori kharchay (tafrih, bahar khana, shopping) kam karein','Har mahina aamdani ka 20% bachat khatay mein dalain','Har khareedari se pehle 24 ghante intezaar karein','Mahana budget banayein aur us par sakhti se amal karein','Bachat ko teen hisson mein taqseem karein: emergency, lambi muddat, tafreeh']:
+        ['Track all your income and expenses','Separate essential expenses (food, utilities, rent)','Reduce non-essential expenses (entertainment, dining out, shopping)','Put 20% of monthly income into savings','Wait 24 hours before any non-essential purchase','Create and strictly follow a monthly budget','Divide savings into 3 parts: emergency fund, long-term, enjoyment']),
+      tips: lang==='urdu'?'بچت خودکار کریں - تنخواہ آتے ہی بچت الگ کر دیں۔ ہر ماہ بجٹ کا جائزہ لیں اور ضرورت کے مطابق ایڈجسٹ کریں۔':(lang==='roman urdu'?'Bachat automatic karein - tankhwah aate hi bachat alag kar dein. Har mahina budget ka jaiza lein aur zaroorat ke mutabiq adjust karein.':'Automate your savings. Review your budget monthly and adjust as needed.'),
+      motivation: lang==='urdu'?'آج کی چھوٹی بچت کل کی بڑی دولت ہے۔ اپنے مالی مستقبل کی منصوبہ بندی کریں۔ میں آپ کی مالی آزادی میں مدد کے لیے حاضر ہوں!':(lang==='roman urdu'?'Aaj ki choti bachat kal ki badi daulat hai. Apne mali mustaqbil ki mansoobah bandi karein. Main aap ki mali azadi mein madad ke liye hazir hoon!':'Small savings today become big wealth tomorrow. Plan your financial future. I\'m here to help you achieve financial freedom!'),
+      followUpMessage: lang==='urdu'?'کیا آپ چاہیں گے کہ میں آپ کے لیے ایک کسٹم بجٹ ٹیمپلیٹ بنا دوں؟':(lang==='roman urdu'?'Kya aap chahenge ke main aap ke liye ek custom budget template bana doon?':'Would you like me to create a custom budget template for you?')
+    };
+  }
+  
+  // HEALTH - Weight loss and fitness
+  if(category === 'Health' || lowerQ.includes('weight') || lowerQ.includes('diet') || lowerQ.includes('fitness') || lowerQ.includes('sehat')){
+    return {
+      title: lang==='urdu'?'30 روزہ صحت اور وزن کم کرنے کا مکمل منصوبہ':(lang==='roman urdu'?'30 rozah sehat aur weight loss ka mukammal mansooba':'30-Day Complete Health & Weight Loss Plan'),
+      category: 'Health',
+      steps: lang==='urdu'?
+        ['ہفتہ 1: روزانہ 8-10 گلاس پانی پیئں، 5000 قدم چلیں، پروسسڈ فوڈ اور چینی چھوڑ دیں','ہفتہ 1: ناشتے میں پروٹین (انڈے، دہی، دالیں) شامل کریں','ہفتہ 2: روزانہ 7000 قدم، 20 منٹ کارڈیو (واک، جاگنگ، سائیکل)','ہفتہ 2: دوپہر کے کھانے میں سلاد اور سبزیاں شامل کریں','ہفتہ 3: روزانہ 10000 قدم، 30 منٹ کارڈیو + 15 منٹ طاقت کی تربیت','ہفتہ 3: رات کا کھانا رات 7 بجے سے پہلے کھائیں','ہفتہ 4: 12000 قدم، سرکٹ ٹریننگ، یوگا یا میڈیٹیشن شامل کریں','ہفتہ 4: نیند کا شیڈول بہتر بنائیں (7-8 گھنٹے)']:
+      (lang==='roman urdu'?
+        ['Hafta 1: Rozana 8-10 glass pani piyein, 5000 qadam chalein, processed food aur cheeni chhod dein','Hafta 1: Nashtay mein protein (anday, dahi, daalein) shamil karein','Hafta 2: Rozana 7000 qadam, 20 minute cardio (walk, jogging, cycle)','Hafta 2: Dopahar ke khane mein salad aur sabziyan shamil karein','Hafta 3: Rozana 10000 qadam, 30 minute cardio + 15 minute taqat ki tarbiyat','Hafta 3: Raat ka khana raat 7 baje se pehle khayein','Hafta 4: 12000 qadam, circuit training, yoga ya meditation shamil karein','Hafta 4: Neend ka schedule behtar banayein (7-8 ghante)']:
+        ['Week 1: Drink 8-10 glasses water, walk 5000 steps, quit processed food and sugar','Week 1: Add protein to breakfast (eggs, yogurt, lentils)','Week 2: Walk 7000 steps, 20 min cardio (walking, jogging, cycling)','Week 2: Add salad and vegetables to lunch','Week 3: Walk 10000 steps, 30 min cardio + 15 min strength training','Week 3: Eat dinner before 7 PM','Week 4: 12000 steps, circuit training, add yoga or meditation','Week 4: Improve sleep schedule (7-8 hours)']),
+      tips: lang==='urdu'?'وزن کم کرنے کے لیے کیلوریز سے زیادہ معیار اہم ہے۔ ہر روز ایک ہی وقت پر کھانا کھائیں۔ پانی زیادہ پیئں۔':(lang==='roman urdu'?'Weight kam karne ke liye calories se zyada mayaar ahem hai. Har roz ek hi waqt par khana khayein. Pani ziada piyein.':'Quality matters more than calories for weight loss. Eat at consistent times daily. Drink plenty of water.'),
+      motivation: lang==='urdu'?'صحت آپ کی سب سے بڑی دولت ہے۔ آج کا ایک چھوٹا قدم کل کی بڑی تبدیلی لائے گا۔ میں آپ کے ساتھ ہر قدم پر ہوں!':(lang==='roman urdu'?'Sehat aap ki sab se badi daulat hai. Aaj ka ek chota qadam kal ki badi tabdeeli layega. Main aap ke saath har qadam par hoon!':'Health is your greatest wealth. One small step today brings big change tomorrow. I\'m with you every step of the way!'),
+      followUpMessage: lang==='urdu'?'کیا آپ چاہیں گے کہ میں آپ کے لیے ایک حسبِ ضرورت ڈائٹ پلان بنا دوں؟':(lang==='roman urdu'?'Kya aap chahenge ke main aap ke liye ek hasb-e-zaroorat diet plan bana doon?':'Would you like me to create a customized diet plan for you?')
+    };
+  }
+  
+  // CAREER - Complete roadmap
+  if(category === 'Career' || lowerQ.includes('career') || lowerQ.includes('job') || lowerQ.includes('naukri') || lowerQ.includes('profession')){
+    return {
+      title: lang==='urdu'?'مکمل کیریئر ترقی کا روڈ میپ':(lang==='roman urdu'?'Mukammal career taraqqi ka roadmap':'Complete Career Growth Roadmap'),
+      category: 'Career',
+      steps: lang==='urdu'?
+        ['اپنی موجودہ مہارتوں کا جائزہ لیں اور کمزوریاں پہچانیں','ہر ماہ ایک نئی مہارت سیکھیں (آن لائن کورسز، یوٹیوب، کتابیں)','اپنا LinkedIn پروفائل مکمل اور اپ ڈیٹ کریں','ایک پروفیشنل پورٹ فولیو یا ویب سائٹ بنائیں','ہر ہفتے 5-10 کمپنیوں میں درخواست دیں','ماہانہ 3-5 پیشہ ور افراد سے نیٹ ورک کریں','انٹرویو کی تیاری کریں (عام سوالات، کیس اسٹڈیز)','ہر 3 ماہ بعد اپنی پیش رفت کا جائزہ لیں اور منصوبہ اپ ڈیٹ کریں']:
+      (lang==='roman urdu'?
+        ['Apni mojooda maharton ka jaiza lein aur kamzoriyan pehchanein','Har mahina ek nayi maharat seekhein (online courses, YouTube, kitabein)','Apna LinkedIn profile mukammal aur update karein','Ek professional portfolio ya website banayein','Har hafte 5-10 companies mein darkhwast dein','Mahana 3-5 peshawar afraad se network karein','Interview ki tayari karein (aam sawaal, case studies)','Har 3 mah baad apni pishraft ka jaiza lein aur mansooba update karein']:
+        ['Assess your current skills and identify weaknesses','Learn one new skill every month (online courses, YouTube, books)','Complete and update your LinkedIn profile','Create a professional portfolio or website','Apply to 5-10 companies every week','Network with 3-5 professionals monthly','Prepare for interviews (common questions, case studies)','Review your progress every 3 months and update your plan']),
+      tips: lang==='urdu'?'انٹرویو کی تیاری کے لیے مشق کریں۔ اپنی کامیابیوں کو عددی شکل میں پیش کریں۔ ہمیشہ سیکھتے رہیں۔':(lang==='roman urdu'?'Interview ki tayari ke liye practice karein. Apni kamyabiyon ko adadi shakal mein pesh karein. Hamesha seekhte rahein.':'Practice for interviews. Quantify your achievements. Never stop learning.'),
+      motivation: lang==='urdu'?'آپ کا کیریئر آپ کی محنت اور مستقل مزاجی کا عکس ہے۔ آج سے شروع کریں، میں آپ کی راہنمائی کروں گا!':(lang==='roman urdu'?'Aap ka career aap ki mehnat aur musalsal mizaji ka aks hai. Aaj se shuru karein, main aap ki rehnumai karunga!':'Your career reflects your effort and consistency. Start today, I will guide you!'),
+      followUpMessage: lang==='urdu'?'کیا آپ چاہیں گے کہ میں آپ کی مہارت کے مطابق کیریئر کے بہترین آپشنز بتاؤں؟':(lang==='roman urdu'?'Kya aap chahenge ke main aap ki maharat ke mutabiq career ke behtareen options bataoon?':'Would you like me to suggest the best career options based on your skills?')
+    };
+  }
+  
+  // Default Life Advice
+  return {
+    title: lang==='urdu'?'زندگی میں بہتری کا جامع منصوبہ':(lang==='roman urdu'?'Zindagi mein behtari ka jameh mansooba':'Comprehensive Life Improvement Plan'),
+    category: 'Life',
+    steps: lang==='urdu'?['اپنی ترجیحات اور اہداف طے کریں','روزانہ، ہفتہ وار اور ماہانہ اہداف مقرر کریں','ایک متوازن معمول بنائیں (کام، آرام، ورزش، خاندان)','اپنی پیش رفت کا ہفتہ وار جائزہ لیں','ضرورت کے مطابق منصوبے میں تبدیلی کریں','چھوٹی کامیابیوں کا جشن منائیں']:(lang==='roman urdu'?['Apni tarjeehat aur ahdaaf tai karein','Rozana, haftawar aur mahana ahdaaf muqarrar karein','Ek mutawazun mamool banayein (kaam, aaram, exercise, khandan)','Apni pishraft ka haftawar jaiza lein','Zaroorat ke mutabiq mansoobay mein tabdeeli karein','Choti kamyabiyon ka jashn manayein']:['Set your priorities and goals','Set daily, weekly and monthly goals','Create a balanced routine (work, rest, exercise, family)','Review your progress weekly','Adjust your plan as needed','Celebrate small wins']),
+    tips: lang==='urdu'?'چھوٹے اہداف سے شروع کریں اور مستقل رہیں۔ اپنے ساتھ مہربان بنیں۔':(lang==='roman urdu'?'Chotay ahdaaf se shuru karein aur musalsal rahein. Apne saath meharban banein.':'Start with small goals and stay consistent. Be kind to yourself.'),
+    motivation: lang==='urdu'?'ہر دن بہتر ہونے کا موقع ہے۔ میں آپ کے سفر میں آپ کا ساتھ دینے کے لیے حاضر ہوں!':(lang==='roman urdu'?'Har din behtar honey ka mauqa hai. Main aap ke safar mein aap ka saath dene ke liye hazir hoon!':'Every day is a chance to improve. I am here to support you on your journey!'),
+    followUpMessage: lang==='urdu'?'کیا آپ کسی خاص شعبے (جیسے تعلقات، تناؤ، یا پروڈکٹیویٹی) میں مزید مدد چاہیں گے؟':(lang==='roman urdu'?'Kya aap kisi khas shobay (jaise talluqaat, stress, ya productivity) mein mazeed madad chahenge?':'Would you like more help in any specific area (like relationships, stress, or productivity)?')
+  };
+}
+
+async function sendMessage() {
+  if(isLoading) return;
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if(!text) return;
+  
+  const welcome = document.getElementById('welcome-screen');
+  if(welcome) welcome.remove();
+  
+  inp.value = '';
+  autoResize(inp);
+  appendUserMsg(text);
+  
+  if(!currentChatId) {
+    document.getElementById('chat-title').textContent = text.substring(0,42)+(text.length>42?'…':'');
+  }
+  
+  const typingId = showTyping();
+  isLoading = true;
+  const sendBtn = document.getElementById('send-btn');
+  sendBtn.disabled = true;
+  
+  setTimeout(() => {
+    removeTyping(typingId);
+    
+    const lowerText = text.toLowerCase().trim();
+    const isFollowUp = lastTopicCategory !== null && (lowerText.length < 15 || lowerText.includes('ok') || lowerText.includes('done') || lowerText.includes('thanks') || lowerText.includes('good') || lowerText === 'ok' || lowerText === 'okay' || lowerText === 'acha' || lowerText === 'theek');
+    
+    let effectiveCat = selectedCategory !== 'All' ? selectedCategory : 'Life';
+    
+    if(selectedCategory === 'All'){
+      if(lowerText.includes('study')||lowerText.includes('parhai')||lowerText.includes('exam')||lowerText.includes('timetable')||lowerText.includes('schedule')) effectiveCat='Study';
+      else if(lowerText.includes('money')||lowerText.includes('paisa')||lowerText.includes('save')||lowerText.includes('bachat')||lowerText.includes('budget')) effectiveCat='Money';
+      else if(lowerText.includes('health')||lowerText.includes('weight')||lowerText.includes('fitness')||lowerText.includes('sehat')||lowerText.includes('diet')) effectiveCat='Health';
+      else if(lowerText.includes('career')||lowerText.includes('job')||lowerText.includes('work')||lowerText.includes('naukri')) effectiveCat='Career';
+    }
+    
+    const solution = getDetailedSolution(text, effectiveCat, isFollowUp, lastProblemText);
+    if(!isFollowUp) {
+      lastTopicCategory = effectiveCat;
+      lastProblemText = text;
+    }
+    appendAISolution(solution, isFollowUp);
+    chatMessages.push({ role: 'assistant', content: solution.title });
+    saveCurrentChat(text, solution);
+    
+    isLoading = false;
+    sendBtn.disabled = false;
+  }, 800);
+}
+
+function toggleMic(){ 
+  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){ showToast('Voice not supported'); return; } 
+  const btn=document.getElementById('mic-btn'); 
+  if(recognition && btn.classList.contains('listening')){ recognition.stop(); btn.classList.remove('listening'); return; } 
+  const SR=window.SpeechRecognition || window.webkitSpeechRecognition; 
+  recognition=new SR(); recognition.lang='en-US'; recognition.interimResults=false; 
+  recognition.onstart=()=>btn.classList.add('listening'); 
+  recognition.onresult=(e)=>{ document.getElementById('chat-input').value=e.results[0][0].transcript; autoResize(document.getElementById('chat-input')); btn.classList.remove('listening'); }; 
+  recognition.onerror=()=>{ btn.classList.remove('listening'); showToast('Voice error, please try typing'); }; recognition.start(); 
+}
+
+function openLogin(){ document.getElementById('modal-overlay').classList.add('open'); }
+function closeLogin(){ document.getElementById('modal-overlay').classList.remove('open'); }
+function closeLoginOutside(e){ if(e.target===document.getElementById('modal-overlay')) closeLogin(); }
+function doLogin(){ const email=document.getElementById('login-email').value.trim(); if(!email){showToast('Enter email');return;} const user={name:email.split('@')[0],email,plan:'Free'}; currentUser=user; localStorage.setItem('lf_user',JSON.stringify(user)); updateUserUI(); closeLogin(); showToast(`Welcome back, ${user.name}!`); }
+function doSignup(){ const name=document.getElementById('signup-name').value.trim(); const email=document.getElementById('signup-email').value.trim(); const pass=document.getElementById('signup-password').value; if(!name||!email||pass.length<6){showToast('Valid info required');return;} const user={name,email,plan:'Free'}; currentUser=user; localStorage.setItem('lf_user',JSON.stringify(user)); updateUserUI(); closeLogin(); showToast(`Account created! Welcome, ${name}!`); }
+function doGoogleLogin(){ const user={name:'User',email:'user@gmail.com',plan:'Free'}; currentUser=user; localStorage.setItem('lf_user',JSON.stringify(user)); updateUserUI(); closeLogin(); showToast('Signed in with Google!'); }
+function updateUserUI(){ const btn=document.getElementById('login-btn'); const avatar=document.getElementById('user-avatar'); const nameEl=document.getElementById('user-name-display'); const planEl=document.getElementById('user-plan-display'); if(currentUser){ btn.innerHTML=`<i class="fas fa-user"></i> ${currentUser.name.split(' ')[0]}`; avatar.textContent=currentUser.name.charAt(0).toUpperCase(); nameEl.textContent=currentUser.name; planEl.textContent='Free Plan'; } else { btn.innerHTML=`<i class="fas fa-user"></i> Login`; avatar.textContent='?'; nameEl.textContent='Guest'; planEl.textContent='Sign in →'; } }
+function handleKey(e){ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); } }
+
+renderChatList(); updateUserUI();
+if(window.innerWidth<680) document.getElementById('sidebar').classList.add('collapsed');
+</script>
+</body>
+</html>

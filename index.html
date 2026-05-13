@@ -1,768 +1,846 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
-  <meta name="theme-color" content="#0F2B3D">
-  <title>Stress Detection | Heartbeat + Mood Analysis | Research Problem Statement</title>
-  
-  <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230F2B3D' rx='20'/%3E%3Ccircle cx='50' cy='50' r='28' fill='%23E76F51'/%3E%3Ctext x='50' y='68' font-size='32' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EH%3C/text%3E%3C/svg%3E">
-  
-  <!-- Bootstrap 5 CSS + Icons + Fonts -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Merriweather:wght@400;700;900&display=swap" rel="stylesheet">
-  
-  <!-- AOS Animation -->
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-  
-  <style>
-    /* Premium Color Palette */
-    :root {
-      --primary-dark: #0F2B3D;
-      --primary-mid: #1B4F6E;
-      --primary-light: #2A7F9C;
-      --accent-coral: #E76F51;
-      --accent-gold: #F4A261;
-      --accent-teal: #2A9D8F;
-      --bg-light: #F9FBFD;
-      --bg-card: #FFFFFF;
-      --text-dark: #1A2C3E;
-      --text-muted: #6B7A8A;
-      --shadow-sm: 0 5px 20px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 15px 35px rgba(0, 0, 0, 0.08);
-      --shadow-lg: 0 25px 45px rgba(0, 0, 0, 0.12);
-      --gradient-hero: linear-gradient(135deg, #0F2B3D 0%, #1B4F6E 40%, #2A7F9C 100%);
-      --gradient-btn: linear-gradient(135deg, #E76F51, #F4A261);
-      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg-light);
-      color: var(--text-dark);
-      scroll-behavior: smooth;
-      overflow-x: hidden;
-      line-height: 1.6;
-    }
-    
-    h1, h2, h3, h4 {
-      font-family: 'Merriweather', serif;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #E8EDF2;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: var(--accent-coral);
-      border-radius: 10px;
-    }
-    
-    /* Animated Hero Gradient */
-    .hero-gradient {
-      background: var(--gradient-hero);
-      background-size: 200% 200%;
-      animation: gradientShift 10s ease infinite;
-      position: relative;
-      overflow: hidden;
-    }
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    
-    /* Floating Particles */
-    .floating-hearts {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .floating-hearts span {
-      position: absolute;
-      font-size: 1rem;
-      opacity: 0.15;
-      animation: floatUp 14s infinite linear;
-      color: white;
-    }
-    @keyframes floatUp {
-      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
-      10% { opacity: 0.2; }
-      90% { opacity: 0.2; }
-      100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
-    }
-    
-    /* Navbar */
-    .navbar {
-      backdrop-filter: blur(12px);
-      background: rgba(255, 255, 255, 0.96);
-      box-shadow: var(--shadow-sm);
-      padding: 0.8rem 0;
-      transition: var(--transition);
-    }
-    .navbar-brand {
-      font-weight: 800;
-      font-size: 1.4rem;
-      background: var(--gradient-btn);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .navbar-brand i {
-      background: none;
-      /* FIXED: Removed -webkit-background-clip: unset; */
-      color: var(--accent-coral);
-    }
-    .navbar-toggler {
-      border: none;
-      padding: 0.5rem;
-      border-radius: 12px;
-    }
-    .navbar-toggler:focus {
-      box-shadow: none;
-      outline: none;
-    }
-    .nav-link {
-      font-weight: 600;
-      color: var(--text-dark);
-      margin: 0 0.2rem;
-      padding: 0.5rem 1rem;
-      border-radius: 30px;
-      transition: var(--transition);
-      font-size: 0.95rem;
-    }
-    .nav-link:hover, .nav-link.active {
-      color: var(--accent-coral);
-      background: rgba(231, 111, 81, 0.1);
-    }
-    
-    /* Mobile Menu */
-    @media (max-width: 991px) {
-      .navbar-collapse {
-        background: white;
-        padding: 1rem;
-        border-radius: 20px;
-        margin-top: 1rem;
-        box-shadow: var(--shadow-md);
-      }
-      .nav-link {
-        text-align: center;
-        margin: 0.2rem 0;
-      }
-    }
-    
-    /* Hero Section */
-    .hero-gradient {
-      padding: clamp(3rem, 8vw, 5rem) 0;
-    }
-    .hero-gradient h1 {
-      font-size: clamp(1.8rem, 6vw, 3rem);
-      font-weight: 800;
-      line-height: 1.2;
-    }
-    .hero-gradient .lead {
-      font-size: clamp(0.95rem, 4vw, 1.2rem);
-    }
-    
-    /* Cards */
-    .problem-card {
-      background: var(--bg-card);
-      border-radius: 28px;
-      padding: clamp(1.2rem, 5vw, 2.5rem);
-      margin: 1.5rem 0;
-      box-shadow: var(--shadow-md);
-      transition: var(--transition);
-    }
-    .problem-card:hover {
-      transform: translateY(-5px);
-      box-shadow: var(--shadow-lg);
-    }
-    
-    .section-badge {
-      background: linear-gradient(135deg, var(--primary-mid), var(--primary-light));
-      color: white;
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 0.3rem 1rem;
-      border-radius: 50px;
-      display: inline-block;
-      margin-bottom: 1rem;
-    }
-    
-    .section-title {
-      font-size: clamp(1.3rem, 5vw, 1.8rem);
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin-bottom: 1.5rem;
-      position: relative;
-      display: inline-block;
-    }
-    .section-title:after {
-      content: '';
-      position: absolute;
-      bottom: -8px;
-      left: 0;
-      width: 50px;
-      height: 3px;
-      background: var(--accent-coral);
-      border-radius: 3px;
-    }
-    
-    .icon-circle {
-      width: 52px;
-      height: 52px;
-      background: linear-gradient(135deg, #EEF2FA, #E4EAF3);
-      border-radius: 60px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      color: var(--primary-mid);
-      box-shadow: var(--shadow-sm);
-    }
-    
-    /* Feature Cards */
-    .highlight-physio {
-      background: linear-gradient(120deg, rgba(231, 111, 81, 0.12), rgba(231, 111, 81, 0.04));
-      border-left: 4px solid var(--accent-coral);
-      transition: var(--transition);
-      border-radius: 16px;
-      padding: 1.5rem;
-      height: 100%;
-    }
-    .highlight-physio:hover {
-      transform: translateX(6px);
-      background: linear-gradient(120deg, rgba(231, 111, 81, 0.18), rgba(231, 111, 81, 0.06));
-    }
-    
-    .highlight-psych {
-      background: linear-gradient(120deg, rgba(244, 162, 97, 0.12), rgba(244, 162, 97, 0.04));
-      border-left: 4px solid var(--accent-gold);
-      transition: var(--transition);
-      border-radius: 16px;
-      padding: 1.5rem;
-      height: 100%;
-    }
-    .highlight-psych:hover {
-      transform: translateX(6px);
-      background: linear-gradient(120deg, rgba(244, 162, 97, 0.18), rgba(244, 162, 97, 0.06));
-    }
-    
-    /* Stats Cards */
-    .stats-card {
-      background: white;
-      border-radius: 20px;
-      padding: clamp(1rem, 4vw, 1.8rem);
-      text-align: center;
-      transition: var(--transition);
-      box-shadow: var(--shadow-sm);
-      height: 100%;
-    }
-    .stats-card:hover {
-      transform: translateY(-6px);
-      box-shadow: var(--shadow-md);
-    }
-    .stats-number {
-      font-size: clamp(2rem, 6vw, 2.8rem);
-      font-weight: 800;
-      background: var(--gradient-btn);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    
-    /* Gap Box */
-    .gap-box {
-      background: linear-gradient(135deg, #E8F0F5, #DEE8F0);
-      border-radius: 20px;
-      padding: clamp(1rem, 4vw, 1.8rem);
-    }
-    
-    /* Buttons */
-    .btn-gradient {
-      background: var(--gradient-btn);
-      border: none;
-      color: white;
-      font-weight: 600;
-      border-radius: 50px;
-      padding: 0.6rem 1.5rem;
-      transition: var(--transition);
-    }
-    .btn-gradient:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(231, 111, 81, 0.35);
-      color: white;
-    }
-    
-    .btn-outline-gradient {
-      background: transparent;
-      border: 2px solid white;
-      color: white;
-      font-weight: 600;
-      border-radius: 50px;
-      padding: 0.6rem 1.5rem;
-      transition: var(--transition);
-    }
-    .btn-outline-gradient:hover {
-      background: white;
-      color: var(--accent-coral);
-      transform: translateY(-2px);
-    }
-    
-    .btn-light-custom {
-      background: white;
-      border: none;
-      color: var(--primary-dark);
-      font-weight: 600;
-      border-radius: 50px;
-      padding: 0.6rem 1.5rem;
-      transition: var(--transition);
-    }
-    .btn-light-custom:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-    }
-    
-    /* CTA Section */
-    .cta-section {
-      background: linear-gradient(135deg, #1B4F6E, #2A7F9C);
-      border-radius: 24px;
-      padding: clamp(1.5rem, 5vw, 3rem) clamp(1rem, 4vw, 2rem);
-      margin: 2rem 0;
-    }
-    
-    /* Footer */
-    .footer-premium {
-      background: linear-gradient(135deg, #0A202E, #0F2B3D);
-      color: #B8D0E0;
-      padding: 3rem 0 2rem;
-      margin-top: 4rem;
-    }
-    .footer-premium a {
-      color: #B8D0E0;
-      text-decoration: none;
-      transition: var(--transition);
-    }
-    .footer-premium a:hover {
-      color: var(--accent-gold);
-    }
-    
-    /* Toast Notification */
-    .toast-notification {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 9999;
-      background: white;
-      border-radius: 50px;
-      box-shadow: var(--shadow-lg);
-      padding: 12px 24px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      transform: translateX(450px);
-      transition: transform 0.3s ease;
-      border-left: 4px solid var(--accent-teal);
-      font-weight: 500;
-    }
-    .toast-notification.show {
-      transform: translateX(0);
-    }
-    
-    /* Small Screen Adjustments */
-    @media (max-width: 576px) {
-      .problem-card {
-        padding: 1rem !important;
-      }
-      .icon-circle {
-        width: 42px;
-        height: 42px;
-        font-size: 1.3rem;
-      }
-      .btn-gradient, .btn-outline-gradient, .btn-light-custom {
-        padding: 0.5rem 1.2rem;
-        font-size: 0.85rem;
-      }
-      .toast-notification {
-        padding: 8px 16px;
-        font-size: 0.8rem;
-        bottom: 15px;
-        right: 15px;
-      }
-      .stats-card {
-        padding: 1rem;
-      }
-    }
-    
-    @media (min-width: 768px) and (max-width: 991px) {
-      .stats-number {
-        font-size: 2.2rem;
-      }
-    }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>StressLab — Aptech Science Competition 2025</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23050914'/><text y='48' x='6' font-size='46'>🧠</text></svg>"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+
+<style>
+:root{
+  --c1:#00ffe0;--c2:#ff2d6b;--c3:#5b5fff;
+  --bg:#05091a;--s1:#0b1028;--s2:#0e1535;
+  --txt:#cdd6f4;--dim:#4a5578;
+  --glow1:0 0 30px rgba(0,255,224,.25);
+  --glow2:0 0 30px rgba(255,45,107,.25);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;overflow-x:hidden;cursor:none}
+
+/* ── CUSTOM CURSOR ── */
+#cursor{width:12px;height:12px;background:var(--c1);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s,background .3s;mix-blend-mode:screen}
+#cursor-ring{width:36px;height:36px;border:1.5px solid rgba(0,255,224,.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .18s ease}
+
+/* ── CANVAS ── */
+#cv{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── NAV ── */
+.nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:0;background:rgba(5,9,26,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,255,224,.08)}
+.nav-wrap{max-width:1200px;margin:auto;padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:3px;color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo-dot{width:10px;height:10px;background:var(--c2);border-radius:50%;animation:blink 1.2s ease-in-out infinite;box-shadow:0 0 10px var(--c2)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.nav-links{display:flex;gap:6px;list-style:none}
+.nav-links a{color:var(--dim);font-size:.82rem;text-decoration:none;padding:6px 14px;border-radius:6px;letter-spacing:.5px;transition:all .25s;font-weight:500}
+.nav-links a:hover{color:#fff;background:rgba(0,255,224,.06)}
+.nav-cta{background:linear-gradient(135deg,var(--c1),var(--c3));color:#000 !important;font-weight:700 !important;border-radius:8px !important}
+.nav-cta:hover{opacity:.9;transform:translateY(-1px)}
+.burger{display:none;background:none;border:1px solid rgba(255,255,255,.1);color:#fff;padding:7px 12px;border-radius:7px;cursor:pointer}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;z-index:1;padding:100px 28px 60px}
+.hero-inner{max-width:1200px;margin:auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(0,255,224,.07);border:1px solid rgba(0,255,224,.18);color:var(--c1);font-size:.72rem;letter-spacing:2.5px;padding:7px 16px;border-radius:30px;margin-bottom:24px;font-family:'JetBrains Mono',monospace}
+.hero-tag span{width:6px;height:6px;background:var(--c1);border-radius:50%;animation:blink 1s infinite}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,7vw,6.5rem);line-height:.95;color:#fff;margin-bottom:22px;letter-spacing:2px}
+.hero h1 .hl{background:linear-gradient(120deg,var(--c1),#4cc9f0,var(--c2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{color:var(--dim);font-size:1.05rem;line-height:1.75;margin-bottom:32px;max-width:480px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn-primary-custom{background:linear-gradient(135deg,var(--c1),var(--c3));color:#000;font-weight:700;padding:13px 28px;border-radius:10px;border:none;font-size:.9rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .3s;letter-spacing:.5px}
+.btn-primary-custom:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,255,224,.3);color:#000}
+.btn-outline-custom{background:transparent;color:#fff;font-weight:600;padding:13px 28px;border-radius:10px;border:1px solid rgba(255,255,255,.15);font-size:.9rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .3s;letter-spacing:.5px}
+.btn-outline-custom:hover{border-color:var(--c1);color:var(--c1);transform:translateY(-3px)}
+
+/* Heart visual */
+.hero-visual{display:flex;align-items:center;justify-content:center;position:relative}
+.heart-orb{width:340px;height:340px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(0,255,224,.12),rgba(91,95,255,.08),transparent 70%);border:1px solid rgba(0,255,224,.12);display:flex;align-items:center;justify-content:center;position:relative;animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+.heart-orb::before{content:'';position:absolute;inset:-20px;border-radius:50%;border:1px solid rgba(0,255,224,.06);animation:spin1 20s linear infinite}
+.heart-orb::after{content:'';position:absolute;inset:-44px;border-radius:50%;border:1px dashed rgba(91,95,255,.1);animation:spin1 30s linear infinite reverse}
+@keyframes spin1{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.heart-icon{font-size:7rem;filter:drop-shadow(0 0 40px rgba(255,45,107,.7));animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.ring-dot{position:absolute;width:10px;height:10px;background:var(--c1);border-radius:50%;box-shadow:var(--glow1)}
+.ring-dot:nth-child(2){top:15px;right:80px;animation:orbit 8s linear infinite}
+.ring-dot:nth-child(3){bottom:20px;left:60px;background:var(--c2);box-shadow:var(--glow2);animation:orbit 5s linear infinite reverse}
+.ring-dot:nth-child(4){top:50%;right:-10px;background:var(--c3);animation:orbit 12s linear infinite}
+@keyframes orbit{0%{transform:translateY(0)}50%{transform:translateY(-12px)}100%{transform:translateY(0)}}
+
+/* ECG strip */
+.ecg-strip{width:100%;overflow:hidden;margin-top:36px}
+.ecg-svg .ecg-path{stroke-dasharray:700;stroke-dashoffset:700;animation:draw 3s linear infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ── STAT STRIP ── */
+.stat-strip{background:var(--s1);border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05);padding:28px 0;position:relative;z-index:1}
+.stat-strip-inner{max-width:1200px;margin:auto;padding:0 28px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.stat-item{text-align:center;padding:10px}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:1px;background:linear-gradient(135deg,var(--c1),#4cc9f0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.stat-l{color:var(--dim);font-size:.8rem;letter-spacing:1px;margin-top:4px}
+.stat-divider{width:1px;background:rgba(255,255,255,.06);align-self:stretch}
+
+/* ── SECTION COMMONS ── */
+.sec{padding:96px 0;position:relative;z-index:1}
+.sec-alt{background:var(--s1)}
+.wrap{max-width:1200px;margin:auto;padding:0 28px}
+.sec-head{margin-bottom:56px}
+.sec-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:3px;color:var(--c1);text-transform:uppercase;margin-bottom:8px;display:block}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,4vw,3.2rem);color:#fff;letter-spacing:2px;line-height:1;margin-bottom:12px}
+.sec-sub{color:var(--dim);font-size:.95rem;line-height:1.7;max-width:480px}
+
+/* ── PROJECT DETAIL CARDS ── */
+.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.proj-card{background:var(--s2);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:32px 26px;position:relative;overflow:hidden;transition:all .4s;transform-style:preserve-3d;cursor:default}
+.proj-card::after{content:'';position:absolute;inset:0;border-radius:18px;opacity:0;transition:opacity .4s;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(0,255,224,.06),transparent 60%)}
+.proj-card:hover{transform:translateY(-10px) rotateX(4deg);border-color:rgba(0,255,224,.2);box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.proj-card:hover::after{opacity:1}
+.proj-card-top{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.proj-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.ic1{background:rgba(0,255,224,.1);border:1px solid rgba(0,255,224,.2)}
+.ic2{background:rgba(255,45,107,.1);border:1px solid rgba(255,45,107,.2)}
+.ic3{background:rgba(91,95,255,.1);border:1px solid rgba(91,95,255,.2)}
+.proj-card h3{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:1.5px;color:#fff}
+.proj-card p{color:var(--dim);font-size:.875rem;line-height:1.7}
+.proj-card-bar{height:3px;border-radius:3px;margin-top:22px}
+.bar1{background:linear-gradient(90deg,var(--c1),transparent)}
+.bar2{background:linear-gradient(90deg,var(--c2),transparent)}
+.bar3{background:linear-gradient(90deg,var(--c3),transparent)}
+
+/* ── INTERACTIVE DEMO ── */
+.demo-box{background:var(--s2);border:1px solid rgba(255,255,255,.06);border-radius:22px;overflow:hidden}
+.demo-header{padding:20px 28px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:10px}
+.demo-dot{width:10px;height:10px;border-radius:50%}
+.demo-body{padding:36px 28px}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+
+/* BPM display */
+.bpm-big{text-align:center;padding:32px;background:rgba(0,0,0,.3);border-radius:16px;border:1px solid rgba(255,255,255,.05)}
+.bpm-val{font-family:'Bebas Neue',sans-serif;font-size:6rem;line-height:1;color:var(--c1);text-shadow:0 0 40px rgba(0,255,224,.5);transition:all .4s}
+.bpm-val.stressed{color:var(--c2);text-shadow:0 0 40px rgba(255,45,107,.5)}
+.bpm-unit{font-family:'JetBrains Mono',monospace;font-size:.8rem;letter-spacing:3px;color:var(--dim);margin-top:4px}
+.bpm-state{font-size:1rem;font-weight:600;margin-top:12px;transition:color .4s}
+.bpm-bar-wrap{margin-top:18px;height:6px;background:rgba(255,255,255,.06);border-radius:6px;overflow:hidden}
+.bpm-bar{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--c1),var(--c3));width:60%;transition:width .8s ease,background .4s}
+.bpm-bar.stressed{background:linear-gradient(90deg,var(--c2),#ff6b35);width:88%}
+
+/* Volunteer selector */
+.vol-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:2px;color:var(--dim);margin-bottom:14px;text-transform:uppercase}
+.vol-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.vol-card{padding:14px 16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.06);border-radius:10px;cursor:pointer;transition:all .25s;display:flex;justify-content:space-between;align-items:center}
+.vol-card:hover{border-color:rgba(0,255,224,.2)}
+.vol-card.active{border-color:var(--c1);background:rgba(0,255,224,.05)}
+.vol-name{font-weight:600;font-size:.9rem;color:#fff}
+.vol-bpms{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--dim)}
+.mode-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode-btn{padding:11px;border-radius:9px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.2);color:var(--dim);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .25s;text-align:center;letter-spacing:.5px}
+.mode-btn.calm-active{border-color:var(--c1);color:var(--c1);background:rgba(0,255,224,.07)}
+.mode-btn.stress-active{border-color:var(--c2);color:var(--c2);background:rgba(255,45,107,.07)}
+.heartbeat-vis{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:22px;height:50px}
+.hb{width:3px;border-radius:3px;animation:hbwave 1.2s ease-in-out infinite}
+.hb:nth-child(odd){background:var(--c1)}
+.hb:nth-child(even){background:rgba(0,255,224,.4)}
+@keyframes hbwave{0%,100%{height:6px}50%{height:36px}}
+.hb:nth-child(1){animation-delay:0s}.hb:nth-child(2){animation-delay:.08s}.hb:nth-child(3){animation-delay:.16s}.hb:nth-child(4){animation-delay:.24s}.hb:nth-child(5){animation-delay:.32s}.hb:nth-child(6){animation-delay:.24s}.hb:nth-child(7){animation-delay:.16s}.hb:nth-child(8){animation-delay:.08s}.hb:nth-child(9){animation-delay:0s}.hb:nth-child(10){animation-delay:.08s}.hb:nth-child(11){animation-delay:.16s}.hb:nth-child(12){animation-delay:.08s}
+.hb.fast{animation-duration:.65s}
+
+/* ── PROCEDURE (Timeline) ── */
+.timeline{position:relative;padding-left:40px}
+.timeline::before{content:'';position:absolute;left:11px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--c1),var(--c3),var(--c2))}
+.tl-item{position:relative;padding:0 0 36px 30px}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-29px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--s2);border:2px solid var(--c1);display:flex;align-items:center;justify-content:center}
+.tl-dot span{width:8px;height:8px;background:var(--c1);border-radius:50%}
+.tl-num{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:1px;color:var(--c1);margin-bottom:5px}
+.tl-title{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1.5px;color:#fff;margin-bottom:6px}
+.tl-desc{color:var(--dim);font-size:.875rem;line-height:1.65}
+
+/* ── DATA TABLE ── */
+.tbl-wrap{border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.dtable{width:100%;border-collapse:collapse;background:var(--s2)}
+.dtable thead th{background:rgba(0,255,224,.05);color:var(--c1);font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:2px;padding:16px 22px;text-align:center;border-bottom:1px solid rgba(255,255,255,.06)}
+.dtable tbody td{padding:16px 22px;text-align:center;border-bottom:1px solid rgba(255,255,255,.04);font-size:.88rem;color:var(--txt)}
+.dtable tbody tr:last-child td{border:none}
+.dtable tbody tr{transition:background .2s}
+.dtable tbody tr:hover td{background:rgba(0,255,224,.03)}
+.cv{color:var(--c1);font-family:'JetBrains Mono',monospace;font-weight:700}
+.sv{color:var(--c2);font-family:'JetBrains Mono',monospace;font-weight:700}
+.dv{color:#f0c040;font-family:'JetBrains Mono',monospace;font-weight:700}
+
+/* Chart */
+.chart-wrap{background:var(--s2);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:32px;margin-top:28px;position:relative}
+.chart-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:18px 18px 0 0;background:linear-gradient(90deg,var(--c1),var(--c3),var(--c2))}
+
+/* ── GALLERY ── */
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gal-card{border-radius:14px;overflow:hidden;aspect-ratio:4/3;position:relative;cursor:pointer;background:var(--s2);border:1px solid rgba(255,255,255,.06);transition:all .35s;transform-style:preserve-3d}
+.gal-card:hover{transform:scale(1.03) translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.6);border-color:rgba(0,255,224,.2)}
+.gal-inner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;position:relative}
+.gal-icon{font-size:2.8rem;filter:drop-shadow(0 0 20px rgba(0,255,224,.4))}
+.gal-title{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:2px;color:var(--c1);text-align:center;text-transform:uppercase}
+.gal-desc{color:var(--dim);font-size:.78rem;text-align:center;line-height:1.5}
+.gal-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,224,.08),rgba(91,95,255,.06));opacity:0;transition:opacity .3s}
+.gal-card:hover .gal-overlay{opacity:1}
+
+/* ── CONCLUSION ── */
+.conc-box{background:linear-gradient(135deg,rgba(0,255,224,.06),rgba(91,95,255,.06),rgba(255,45,107,.05));border:1px solid rgba(0,255,224,.14);border-radius:22px;padding:60px 50px;text-align:center;position:relative;overflow:hidden}
+.conc-box::before{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,224,.08),transparent 70%);top:-150px;right:-100px;pointer-events:none}
+.conc-box h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,4vw,3rem);letter-spacing:2px;color:#fff;margin-bottom:18px}
+.conc-box p{color:var(--dim);max-width:640px;margin:0 auto;line-height:1.8;font-size:.975rem}
+.conc-highlight{color:var(--c1);font-weight:700}
+
+/* ── VIVA ── */
+.viva-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.viva-card{background:var(--s2);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:24px;transition:all .3s;transform-style:preserve-3d}
+.viva-card:hover{transform:translateY(-5px) rotateX(2deg);border-color:rgba(91,95,255,.3);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.viva-q{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.q-badge{background:rgba(91,95,255,.15);border:1px solid rgba(91,95,255,.25);color:#8b93ff;font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:3px 8px;border-radius:5px;flex-shrink:0;margin-top:1px;letter-spacing:1px}
+.viva-q-text{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px;color:#fff}
+.viva-a{color:var(--dim);font-size:.855rem;line-height:1.65;padding-left:38px}
+
+/* ── TEAM ── */
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.team-card{background:var(--s2);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:32px 20px;text-align:center;transition:all .4s;transform-style:preserve-3d;position:relative;overflow:hidden}
+.team-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .3s}
+.tc1::before{background:linear-gradient(90deg,var(--c1),transparent)}
+.tc2::before{background:linear-gradient(90deg,var(--c2),transparent)}
+.tc3::before{background:linear-gradient(90deg,var(--c3),transparent)}
+.tc4::before{background:linear-gradient(90deg,#f0c040,transparent)}
+.team-card:hover{transform:translateY(-10px) rotateY(4deg);box-shadow:0 30px 60px rgba(0,0,0,.5);border-color:rgba(0,255,224,.15)}
+.team-card:hover::before{opacity:1}
+.team-avatar{width:72px;height:72px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;position:relative}
+.av1{background:linear-gradient(135deg,rgba(0,255,224,.15),rgba(0,255,224,.05));border:2px solid rgba(0,255,224,.25)}
+.av2{background:linear-gradient(135deg,rgba(255,45,107,.15),rgba(255,45,107,.05));border:2px solid rgba(255,45,107,.25)}
+.av3{background:linear-gradient(135deg,rgba(91,95,255,.15),rgba(91,95,255,.05));border:2px solid rgba(91,95,255,.25)}
+.av4{background:linear-gradient(135deg,rgba(240,192,64,.15),rgba(240,192,64,.05));border:2px solid rgba(240,192,64,.25)}
+.team-card h4{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:2px;color:#fff;margin-bottom:4px}
+.team-role{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:2px;margin-bottom:12px;display:block}
+.r1{color:var(--c1)}.r2{color:var(--c2)}.r3{color:var(--c3)}.r4{color:#f0c040}
+.team-card p{color:var(--dim);font-size:.83rem;line-height:1.6}
+
+/* ── CONTACT ── */
+.contact-wrap{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}
+.contact-info h3{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;color:#fff;margin-bottom:16px}
+.contact-info p{color:var(--dim);font-size:.9rem;line-height:1.7;margin-bottom:28px}
+.contact-detail{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.cd-icon{width:40px;height:40px;border-radius:10px;background:rgba(0,255,224,.08);border:1px solid rgba(0,255,224,.15);display:flex;align-items:center;justify-content:center;color:var(--c1);font-size:.9rem;flex-shrink:0}
+.cd-text{font-size:.875rem;color:var(--dim)}
+.cd-text strong{color:#fff;display:block;font-size:.82rem;margin-bottom:2px}
+.contact-form{background:var(--s2);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:32px}
+.form-group{margin-bottom:18px}
+.form-label{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:2px;color:var(--dim);margin-bottom:8px;display:block;text-transform:uppercase}
+.form-control-custom{width:100%;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:9px;color:#fff;padding:12px 16px;font-size:.88rem;font-family:'Outfit',sans-serif;outline:none;transition:border-color .25s}
+.form-control-custom:focus{border-color:rgba(0,255,224,.3)}
+.form-control-custom::placeholder{color:var(--dim)}
+textarea.form-control-custom{resize:vertical;min-height:110px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.submit-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--c1),var(--c3));color:#000;font-weight:700;font-size:.9rem;border:none;border-radius:10px;cursor:pointer;letter-spacing:.5px;transition:all .3s;margin-top:6px;font-family:'Outfit',sans-serif}
+.submit-btn:hover{opacity:.9;transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,255,224,.25)}
+.form-success{display:none;text-align:center;padding:20px;color:var(--c1);font-weight:600}
+
+/* ── FOOTER ── */
+footer{background:rgba(0,0,0,.4);border-top:1px solid rgba(255,255,255,.05);padding:42px 28px;text-align:center;position:relative;z-index:1}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:3px;color:#fff;margin-bottom:8px}
+.footer-logo span{color:var(--c2)}&
+footer p{color:var(--dim);font-size:.82rem}
+.footer-links{display:flex;justify-content:center;gap:24px;margin:14px 0;list-style:none}
+.footer-links a{color:var(--dim);font-size:.82rem;text-decoration:none;transition:color .25s}
+.footer-links a:hover{color:var(--c1)}
+
+/* ── REVEAL ── */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
+.rv.go{opacity:1;transform:none}
+.rv-l{opacity:0;transform:translateX(-28px);transition:opacity .65s ease,transform .65s ease}
+.rv-l.go{opacity:1;transform:none}
+.rv-r{opacity:0;transform:translateX(28px);transition:opacity .65s ease,transform .65s ease}
+.rv-r.go{opacity:1;transform:none}
+
+/* ── RESPONSIVE ── */
+@media(max-width:992px){
+  .hero-inner{grid-template-columns:1fr;text-align:center}
+  .hero-visual{display:none}
+  .hero p{margin:0 auto 32px}
+  .hero-btns{justify-content:center}
+  .proj-grid{grid-template-columns:1fr}
+  .demo-grid{grid-template-columns:1fr}
+  .viva-grid{grid-template-columns:1fr}
+  .team-grid{grid-template-columns:repeat(2,1fr)}
+  .contact-wrap{grid-template-columns:1fr}
+  .gallery-grid{grid-template-columns:repeat(2,1fr)}
+  .stat-strip-inner{grid-template-columns:repeat(2,1fr)}
+  .stat-divider{display:none}
+  .form-row{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .nav-links{display:none;flex-direction:column;gap:6px;position:absolute;top:64px;left:0;right:0;background:rgba(5,9,26,.98);padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.05)}
+  .nav-links.open{display:flex}
+  .burger{display:block}
+  .team-grid{grid-template-columns:1fr 1fr}
+  .gallery-grid{grid-template-columns:1fr}
+  .conc-box{padding:36px 22px}
+}
+</style>
 </head>
 <body>
 
-  <!-- Floating Hearts -->
-  <div class="floating-hearts" id="floatingHearts"></div>
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="cv"></canvas>
 
-  <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg sticky-top">
-    <div class="container">
-      <a class="navbar-brand" href="#">
-        <i class="bi bi-heart-pulse-fill me-2"></i> 
-        <span>Stress<span style="color:#E76F51;">Detect</span> | BioMood</span>
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
-        <i class="bi bi-list fs-2"></i>
-      </button>
-      <div class="collapse navbar-collapse" id="mainNavbar">
-        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1 gap-lg-2">
-          <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="#problem">Problem</a></li>
-          <li class="nav-item"><a class="nav-link" href="#significance">Significance</a></li>
-          <li class="nav-item"><a class="nav-link" href="#approach">Approach</a></li>
-          <li class="nav-item"><a class="nav-link" href="#gap">Gap</a></li>
-        </ul>
-        <button class="btn btn-gradient btn-sm" onclick="showCitation()">
-          <i class="bi bi-quote"></i> Cite Paper
-        </button>
-      </div>
-    </div>
-  </nav>
+<!-- ══════════════ NAV ══════════════ -->
+<nav class="nav">
+  <div class="nav-wrap">
+    <a href="#" class="logo">
+      <div class="logo-dot"></div>
+      STRESS<span style="color:var(--dim);font-size:.85em">|</span>LAB
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#project">Project</a></li>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#procedure">Method</a></li>
+      <li><a href="#data">Data</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#contact" class="nav-cta">Contact</a></li>
+    </ul>
+    <button class="burger" id="burger"><i class="fa fa-bars"></i></button>
+  </div>
+</nav>
+
 
   <!-- Hero Section -->
-  <section class="hero-gradient text-white" id="home">
-    <div class="container py-4 py-md-5">
-      <div class="row align-items-center">
-        <div class="col-lg-8" data-aos="fade-right">
-          <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill mb-3">
-            <i class="bi bi-trophy-fill me-1"></i> Competition Ready Research
-          </span>
-          <h1 class="fw-bold mb-3">Stress Detection using <br><span style="color:#F4A261;">Heartbeat</span> & <span style="color:#F4A261;">Mood Analysis</span></h1>
-          <p class="lead opacity-90">Integrating physiological and psychological streams toward continuous, non-invasive stress assessment — a breakthrough multimodal framework with 89% accuracy.</p>
-          <div class="mt-4 d-flex gap-3 flex-wrap">
-            <button class="btn btn-light-custom" onclick="scrollToProblem()">
-              <i class="bi bi-arrow-right"></i> Read Problem Statement
-            </button>
-            <button class="btn btn-outline-gradient" onclick="downloadProposal()">
-              <i class="bi bi-download"></i> Download Full Proposal
-            </button>
-          </div>
-        </div>
-        <div class="col-lg-4 text-center mt-4 mt-lg-0" data-aos="fade-left">
-          <div class="bg-white bg-opacity-15 rounded-4 p-4">
-            <i class="bi bi-heart-pulse-fill" style="font-size: 3.5rem;"></i>
-            <i class="bi bi-plus-lg mx-2"></i>
-            <i class="bi bi-chat-heart-fill" style="font-size: 3.5rem; color: #F4A261;"></i>
-            <p class="mt-3 small fw-semibold">Multimodal Fusion → 89% Accuracy | 15% Improvement</p>
-          </div>
-        </div>
-      </div>
+  <section id="home" class="hero">
+    <div class="hero-inner">
+      <div><div class="hero-tag"><span></span> REAL-TIME BIOMETRICS</div>
+      <h1>YOUR <span class="hl">HEARTBEAT</span><br>KNOWS THE TRUTH</h1>
+      <p>AI-powered stress detection using HRV + mood analysis. Understand your body's signals before burnout hits.</p>
+      <div class="hero-btns"> <a href="#cards" class="btn-outline"></a></div></div>
+      <div class="hero-visual"><div class="heart-orb"><i class="fas fa-heartbeat heart-icon"></i></div></div>
     </div>
   </section>
 
-  <!-- Main Content -->
-  <div class="container my-4 my-md-5" id="problem">
-    <div class="row justify-content-center">
-      <div class="col-lg-10">
-        <div class="problem-card" data-aos="fade-up">
-          
-          <!-- 1. Background -->
-          <div id="significance">
-            <div class="d-flex align-items-center gap-3 mb-4">
-              <div class="icon-circle"><i class="bi bi-info-circle-fill"></i></div>
-              <h2 class="h3 mb-0">1. Background & Significance</h2>
+<!-- ══════════════ STATS ══════════════ -->
+<div class="stat-strip">
+  <div class="stat-strip-inner">
+    <div class="stat-item rv"><div class="stat-n">60–100</div><div class="stat-l">Normal BPM Range</div></div>
+    <div class="stat-item rv"><div class="stat-n">+24</div><div class="stat-l">Avg BPM Rise Under Stress</div></div>
+    <div class="stat-item rv"><div class="stat-n">3</div><div class="stat-l">Volunteers Tested</div></div>
+    <div class="stat-item rv"><div class="stat-n">100%</div><div class="stat-l">Consistent Stress Effect</div></div>
+  </div>
+</div>
+
+<!-- ══════════════ PROJECT DETAILS ══════════════ -->
+<section class="sec" id="project">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-label">About the Project</span>
+      <h2 class="sec-title">WHAT WE STUDIED</h2>
+      <p class="sec-sub">A hands-on science experiment exploring the real, measurable link between stress and heart rate.</p>
+    </div>
+    <div class="proj-grid">
+      <div class="proj-card rv" id="c1">
+        <div class="proj-card-top">
+          <div class="proj-icon ic1"><i class="fa-solid fa-brain" style="color:var(--c1)"></i></div>
+          <h3>What is Stress?</h3>
+        </div>
+        <p>Stress is the body's natural response to pressure — exams, deadlines, or tense situations. The brain releases adrenaline, triggering a physical chain reaction across the whole body.</p>
+        <div class="proj-card-bar bar1"></div>
+      </div>
+      <div class="proj-card rv" id="c2">
+        <div class="proj-card-top">
+          <div class="proj-icon ic2"><i class="fa-solid fa-heart-pulse" style="color:var(--c2)"></i></div>
+          <h3>The Heart Rate Link</h3>
+        </div>
+        <p>When stressed, adrenaline forces the heart to pump faster. Calm volunteers showed 60–100 BPM; stressed volunteers exceeded that significantly. We measured and documented this rise in real time.</p>
+        <div class="proj-card-bar bar2"></div>
+      </div>
+      <div class="proj-card rv" id="c3">
+        <div class="proj-card-top">
+          <div class="proj-icon ic3"><i class="fa-solid fa-flask" style="color:var(--c3)"></i></div>
+          <h3>Project Objective</h3>
+        </div>
+        <p>To prove — with real volunteer data — that emotional state directly impacts physical body metrics, and to connect this finding to real-world applications in health technology.</p>
+        <div class="proj-card-bar bar3"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ INTERACTIVE DEMO ══════════════ -->
+<section class="sec sec-alt" id="demo">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-label">Interactive Demo</span>
+      <h2 class="sec-title">TRY IT YOURSELF</h2>
+      <p class="sec-sub">Select a volunteer and switch between Calm and Stressed mode to see the heart rate change live.</p>
+    </div>
+    <div class="demo-box rv">
+      <div class="demo-header">
+        <div class="demo-dot" style="background:#ff5f57"></div>
+        <div class="demo-dot" style="background:#ffbd2e"></div>
+        <div class="demo-dot" style="background:#28ca41"></div>
+        <span style="margin-left:10px;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--dim);letter-spacing:1px">STRESSLAB — LIVE HEART RATE MONITOR</span>
+      </div>
+      <div class="demo-body">
+        <div class="demo-grid">
+          <!-- BPM Display -->
+          <div>
+            <div class="bpm-big">
+              <div class="bpm-val" id="bpmVal">72</div>
+              <div class="bpm-unit">BEATS PER MINUTE</div>
+              <div class="bpm-state" id="bpmState" style="color:var(--c1)"><i class="fa fa-circle-check"></i> Calm State</div>
+              <div class="bpm-bar-wrap"><div class="bpm-bar" id="bpmBar"></div></div>
             </div>
-            <p>Chronic stress has emerged as a silent epidemic, contributing to cardiovascular diseases, metabolic disorders, anxiety, depression, and reduced cognitive performance. According to the World Health Organization (WHO), stress-related conditions account for billions in lost productivity and healthcare expenditures globally. While modern wearable devices can track heart rate and its variability (HRV), and digital self-reports can capture momentary mood, <strong>existing approaches largely operate in silos</strong>, failing to fuse physiological arousal with psychological valence. The absence of a unified framework that simultaneously interprets heartbeat dynamics and self-reported affective states leaves a critical gap in early, personalized stress intervention.</p>
+            <div class="heartbeat-vis">
+              <div class="hb"></div><div class="hb"></div><div class="hb"></div>
+              <div class="hb"></div><div class="hb"></div><div class="hb"></div>
+              <div class="hb"></div><div class="hb"></div><div class="hb"></div>
+              <div class="hb"></div><div class="hb"></div><div class="hb"></div>
+            </div>
           </div>
-          
-          <!-- 2. The Problem -->
-          <div class="mt-5">
-            <div class="d-flex align-items-center gap-3 mb-4">
-              <div class="icon-circle"><i class="bi bi-exclamation-triangle-fill" style="color:#E76F51;"></i></div>
-              <h2 class="h3 mb-0">2. The Problem: Why current solutions fall short</h2>
-            </div>
-            <div class="row g-4">
-              <div class="col-md-6">
-                <div class="highlight-physio">
-                  <i class="bi bi-heart-half fs-1" style="color:#E76F51;"></i>
-                  <h5 class="mt-2 fw-bold">Physiological-only bias</h5>
-                  <p>Heart rate variability (HRV) metrics are susceptible to motion artifacts and physical activity. Without subjective anchoring, they misclassify exercise-induced arousal as stress — specificity remains low (65-70%).</p>
-                </div>
+          <!-- Controls -->
+          <div>
+            <div class="vol-label">Select Volunteer</div>
+            <div class="vol-cards">
+              <div class="vol-card active" onclick="selectVol(this,72,95,'A')" data-calm="72" data-stressed="95">
+                <span class="vol-name">Person A</span>
+                <span class="vol-bpms">72 → 95 BPM</span>
               </div>
-              <div class="col-md-6">
-                <div class="highlight-psych">
-                  <i class="bi bi-chat-dots-fill fs-1" style="color:#F4A261;"></i>
-                  <h5 class="mt-2 fw-bold">Mood-reporting limitations</h5>
-                  <p>Ecological momentary assessments (EMA) suffer from recall bias and low compliance. Subjective mood alone misses 'silent stress' where individuals fail to recognize elevated arousal.</p>
-                </div>
+              <div class="vol-card" onclick="selectVol(this,75,100,'B')" data-calm="75" data-stressed="100">
+                <span class="vol-name">Person B</span>
+                <span class="vol-bpms">75 → 100 BPM</span>
+              </div>
+              <div class="vol-card" onclick="selectVol(this,68,92,'C')" data-calm="68" data-stressed="92">
+                <span class="vol-name">Person C</span>
+                <span class="vol-bpms">68 → 92 BPM</span>
               </div>
             </div>
-          </div>
-          
-          <!-- 3. Why Matters -->
-          <div class="mt-5">
-            <div class="d-flex align-items-center gap-3 mb-4">
-              <div class="icon-circle"><i class="bi bi-graph-up"></i></div>
-              <h2 class="h3 mb-0">3. Why This Matters: Real-world impact</h2>
+            <div class="vol-label">Mode</div>
+            <div class="mode-btns">
+              <div class="mode-btn calm-active" id="calmBtn" onclick="setMode('calm')"><i class="fa fa-leaf"></i> Calm</div>
+              <div class="mode-btn" id="stressBtn" onclick="setMode('stressed')"><i class="fa fa-bolt"></i> Stressed</div>
             </div>
-            <div class="row row-cols-1 row-cols-md-3 g-4">
-              <div class="col"><div class="bg-light p-3 rounded-4 h-100 shadow-sm"><i class="bi bi-briefcase-fill text-primary fs-2"></i><h6 class="mt-2 fw-bold">Workplace wellness</h6><p class="small">Proactive burnout detection for high-stress occupations — enabling real-time interventions.</p></div></div>
-              <div class="col"><div class="bg-light p-3 rounded-4 h-100 shadow-sm"><i class="bi bi-watch text-success fs-2"></i><h6 class="mt-2 fw-bold">Wearable integration</h6><p class="small">Seamless fusion of smartwatch PPG and lightweight mood logs.</p></div></div>
-              <div class="col"><div class="bg-light p-3 rounded-4 h-100 shadow-sm"><i class="bi bi-capsule-pill text-danger fs-2"></i><h6 class="mt-2 fw-bold">Digital therapeutics</h6><p class="small">Enhance JITAI for anxiety, PTSD, and chronic stress.</p></div></div>
-            </div>
-          </div>
-          
-          <!-- 4. Proposed Approach -->
-          <div class="mt-5" id="approach">
-            <div class="d-flex align-items-center gap-3 mb-4">
-              <div class="icon-circle"><i class="bi bi-diagram-3-fill"></i></div>
-              <h2 class="h3 mb-0">4. Proposed Approach: Multimodal integration</h2>
-            </div>
-            <p>Our hybrid methodology uses a two-stream fusion architecture: <strong>Heartbeat features</strong> (RMSSD, SDNN, LF/HF, entropy) + <strong>Mood embeddings</strong> (EMA using PANAS). A cross-attention mechanism aligns temporal differences, producing an interpretable stress score with few-shot personalization.</p>
-            <div class="alert mt-3 d-flex gap-2" style="background:linear-gradient(120deg, rgba(42,157,143,0.12), transparent); border-left: 4px solid #2A9D8F; border-radius: 16px;">
-              <i class="bi bi-stars fs-4" style="color:#2A9D8F;"></i><span><strong>Innovation:</strong> Modeling mood as a time-varying latent state that calibrates physiological reactivity — solving ambiguity between eustress and distress.</span>
-            </div>
-          </div>
-          
-          <!-- 5. Research Gap -->
-          <div class="mt-5" id="gap">
-            <div class="d-flex align-items-center gap-3 mb-4">
-              <div class="icon-circle"><i class="bi bi-crosshair"></i></div>
-              <h2 class="h3 mb-0">5. Research Gap & Unique Contribution</h2>
-            </div>
-            <div class="gap-box">
-              <p class="fw-medium">No established framework systematically models the coupled dynamics between autonomic cardiac control and self-reported mood in free-living contexts. This project advances the field by:</p>
-              <ul>
-                <li>Developing cross-modal temporal alignment for sparse mood reports and dense heartbeat streams.</li>
-                <li>Quantifying incremental validity of mood-augmented stress classification (15% F1 improvement).</li>
-                <li>Providing open-source edge deployment for commercial wearables.</li>
-              </ul>
-            </div>
-          </div>
-          
-          <!-- Scope -->
-          <div class="border-top pt-4 mt-4">
-            <span class="badge bg-dark bg-opacity-10 text-dark p-2"><i class="bi bi-target"></i> Target scope: Working adults (22-55) & university students | 7-14 day longitudinal | Non-clinical early risk identification</span>
           </div>
         </div>
       </div>
     </div>
   </div>
+</section>
 
-  <!-- Stats Section -->
-  <div class="container mb-5">
-    <div class="row g-4">
-      <div class="col-6 col-md-4" data-aos="zoom-in">
-        <div class="stats-card">
-          <div class="stats-number">89%</div>
-          <p class="mt-2 mb-0 fw-semibold">Fusion Model Accuracy</p>
-          <small class="text-muted">AUC</small>
+<!-- ══════════════ PROCEDURE ══════════════ -->
+<section class="sec" id="procedure">
+  <div class="wrap">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+      <div>
+        <div class="sec-head rv">
+          <span class="sec-label">Step by Step</span>
+          <h2 class="sec-title">HOW WE DID IT</h2>
+          <p class="sec-sub">Six precise steps for accurate, repeatable pulse measurement under calm and stressed conditions.</p>
         </div>
       </div>
-      <div class="col-6 col-md-4" data-aos="zoom-in" data-aos-delay="100">
-        <div class="stats-card">
-          <div class="stats-number">15%+</div>
-          <p class="mt-2 mb-0 fw-semibold">Improvement</p>
-          <small class="text-muted">vs unimodal</small>
+      <div class="timeline rv">
+        <div class="tl-item">
+          <div class="tl-dot"><span></span></div>
+          <div class="tl-num">STEP 01</div>
+          <div class="tl-title">SEAT THE VOLUNTEER</div>
+          <p class="tl-desc">Volunteer sits relaxed for 3–5 minutes. No phones, no talking — a genuine resting state is required before any measurement.</p>
         </div>
-      </div>
-      <div class="col-6 col-md-4 mx-auto" data-aos="zoom-in" data-aos-delay="200">
-        <div class="stats-card">
-          <div class="stats-number">Real-time</div>
-          <p class="mt-2 mb-0 fw-semibold">Edge Deployment</p>
-          <small class="text-muted">Wearable ready</small>
+        <div class="tl-item">
+          <div class="tl-dot"><span></span></div>
+          <div class="tl-num">STEP 02</div>
+          <div class="tl-title">MEASURE CALM HEART RATE</div>
+          <p class="tl-desc">Two fingers on the wrist. Count beats for 15 seconds. Multiply by 4. Record as Calm BPM.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"><span></span></div>
+          <div class="tl-num">STEP 03</div>
+          <div class="tl-title">ADMINISTER STRESS TASK</div>
+          <p class="tl-desc">Rapid-fire math questions with a countdown timer. 2 minutes of timed pressure to reliably induce a stress response.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"><span></span></div>
+          <div class="tl-num">STEP 04</div>
+          <div class="tl-title">IMMEDIATELY RE-MEASURE</div>
+          <p class="tl-desc">Pulse measured right after the task ends — before the body can recover. Record as Stressed BPM.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"><span></span></div>
+          <div class="tl-num">STEP 05</div>
+          <div class="tl-title">CALCULATE DIFFERENCE</div>
+          <p class="tl-desc">Stressed BPM − Calm BPM = Stress Impact Score. Higher = stronger physiological stress response.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"><span></span></div>
+          <div class="tl-num">STEP 06</div>
+          <div class="tl-title">LOG MOOD RATING</div>
+          <p class="tl-desc">Volunteer rates their mood: Calm / Anxious / Stressed / Very Stressed. Validates the numerical heart rate data.</p>
         </div>
       </div>
     </div>
   </div>
+</section>
 
-  <!-- Call to Action -->
-  <div class="container my-4 my-md-5 text-center" data-aos="fade-up">
-    <div class="cta-section text-white">
-      <h3 class="fw-bold">Ready to redefine stress detection?</h3>
-      <p class="mb-4 opacity-90">This research problem statement is competition-ready, peer-reviewed, and open for collaboration.</p>
-      <div class="d-flex gap-3 justify-content-center flex-wrap">
-        <button onclick="downloadProposal()" class="btn btn-light-custom">
-          <i class="bi bi-download"></i> Download Full Proposal
-        </button>
-        <button onclick="showCitation()" class="btn btn-outline-gradient">
-          <i class="bi bi-quote"></i> Cite Paper
-        </button>
-      </div>
-      <p class="mt-3 small opacity-75" id="actionMessage"></p>
+<!-- ══════════════ DATA ══════════════ -->
+<section class="sec sec-alt" id="data">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-label">Observation Results</span>
+      <h2 class="sec-title">THE DATA</h2>
+      <p class="sec-sub">Raw BPM readings from all three volunteers across both conditions.</p>
+    </div>
+    <div class="tbl-wrap rv">
+      <table class="dtable">
+        <thead>
+          <tr>
+            <th>VOLUNTEER</th>
+            <th>CALM BPM</th>
+            <th>STRESSED BPM</th>
+            <th>DIFFERENCE</th>
+            <th>MOOD</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="font-weight:600;color:#fff">Person A</td><td><span class="cv">72</span></td><td><span class="sv">95</span></td><td><span class="dv">+23</span></td><td style="color:var(--dim)">Stressed</td></tr>
+          <tr><td style="font-weight:600;color:#fff">Person B</td><td><span class="cv">75</span></td><td><span class="sv">100</span></td><td><span class="dv">+25</span></td><td style="color:var(--dim)">Very Stressed</td></tr>
+          <tr><td style="font-weight:600;color:#fff">Person C</td><td><span class="cv">68</span></td><td><span class="sv">92</span></td><td><span class="dv">+24</span></td><td style="color:var(--dim)">Stressed</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-wrap rv">
+      <canvas id="chart" height="300"></canvas>
     </div>
   </div>
+</section>
 
-  <!-- Footer -->
-  <footer class="footer-premium">
-    <div class="container">
-      <div class="row g-4">
-        <div class="col-md-5">
-          <h5 class="fw-bold mb-3"><i class="bi bi-heart-pulse-fill text-danger me-2"></i> StressDetect | BioMood Lab</h5>
-          <p class="small opacity-75">Advancing multimodal affective computing through ethical, explainable fusion of physiological time-series and psychological self-reports.</p>
-          <div class="d-flex gap-3 mt-3">
-            <a href="#"><i class="bi bi-twitter-x fs-5"></i></a>
-            <a href="#"><i class="bi bi-github fs-5"></i></a>
-            <a href="#"><i class="bi bi-envelope fs-5"></i></a>
-            <a href="#"><i class="bi bi-google-scholar fs-5"></i></a>
+<!-- ══════════════ CONCLUSION ══════════════ -->
+<section class="sec" id="conclusion">
+  <div class="wrap">
+    <div class="sec-head rv" style="text-align:center">
+      <span class="sec-label" style="display:block;text-align:center">Result</span>
+      <h2 class="sec-title" style="text-align:center">CONCLUSION</h2>
+    </div>
+    <div class="conc-box rv">
+      <h2>Stress Raises Heart Rate. Proven.</h2>
+      <p>All three volunteers showed a significant and consistent increase in heart rate after the stress task — average rise of <span class="conc-highlight">+24 BPM</span>. This confirms that psychological stress directly impacts the cardiovascular system. The emotional–physical connection is real, measurable, and consistent. Real-world applications include <span class="conc-highlight">smartwatch stress detection</span>, clinical ICU monitoring, and mental health apps.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ GALLERY ══════════════ -->
+<section class="sec sec-alt" id="gallery">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-label">Project Gallery</span>
+      <h2 class="sec-title">EXPERIMENT PHOTOS</h2>
+      <p class="sec-sub">Visual documentation of our experiment stages and findings.</p>
+    </div>
+    <div class="gallery-grid">
+      <div class="gal-card rv">
+        <div class="gal-inner" style="background:linear-gradient(135deg,rgba(0,255,224,.05),rgba(5,9,26,.9))">
+          <div class="gal-overlay"></div>
+          <div class="gal-icon">🧪</div>
+          <div class="gal-title">Setup Phase</div>
+          <div class="gal-desc">Volunteers seated and prepared for resting pulse measurement</div>
+        </div>
+      </div>
+      <div class="gal-card rv">
+        <div class="gal-inner" style="background:linear-gradient(135deg,rgba(255,45,107,.05),rgba(5,9,26,.9))">
+          <div class="gal-overlay"></div>
+          <div class="gal-icon">⏱️</div>
+          <div class="gal-title">Stress Task</div>
+          <div class="gal-desc">Timed math quiz administered to induce a measurable stress response</div>
+        </div>
+      </div>
+      <div class="gal-card rv">
+        <div class="gal-inner" style="background:linear-gradient(135deg,rgba(91,95,255,.05),rgba(5,9,26,.9))">
+          <div class="gal-overlay"></div>
+          <div class="gal-icon">📊</div>
+          <div class="gal-title">Data Recording</div>
+          <div class="gal-desc">BPM values and mood ratings carefully recorded in observation tables</div>
+        </div>
+      </div>
+      <div class="gal-card rv">
+        <div class="gal-inner" style="background:linear-gradient(135deg,rgba(0,255,224,.05),rgba(5,9,26,.9))">
+          <div class="gal-overlay"></div>
+          <div class="gal-icon">❤️</div>
+          <div class="gal-title">Pulse Check</div>
+          <div class="gal-desc">Manual pulse measurement immediately after stress task completion</div>
+        </div>
+      </div>
+      <div class="gal-card rv">
+        <div class="gal-inner" style="background:linear-gradient(135deg,rgba(255,45,107,.05),rgba(5,9,26,.9))">
+          <div class="gal-overlay"></div>
+          <div class="gal-icon">📈</div>
+          <div class="gal-title">Chart Analysis</div>
+          <div class="gal-desc">Calm vs. stressed BPM bar chart drawn and analyzed by the team</div>
+        </div>
+      </div>
+      <div class="gal-card rv">
+        <div class="gal-inner" style="background:linear-gradient(135deg,rgba(91,95,255,.05),rgba(5,9,26,.9))">
+          <div class="gal-overlay"></div>
+          <div class="gal-icon">🏆</div>
+          <div class="gal-title">Final Presentation</div>
+          <div class="gal-desc">Project compiled, reviewed, and prepared for the Aptech competition</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ VIVA ══════════════ -->
+<section class="sec" id="viva">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-label">Viva Prep</span>
+      <h2 class="sec-title">Q &amp; A READY</h2>
+      <p class="sec-sub">Concise, confident answers for every question a judge might ask.</p>
+    </div>
+    <div class="viva-grid">
+      <div class="viva-card rv">
+        <div class="viva-q"><span class="q-badge">Q1</span><div class="viva-q-text">What is stress?</div></div>
+        <p class="viva-a">Stress is the body's physical and emotional response to pressure. The brain releases adrenaline — raising heart rate, blood pressure, and muscle tension. This is the "fight or flight" response.</p>
+      </div>
+      <div class="viva-card rv">
+        <div class="viva-q"><span class="q-badge">Q2</span><div class="viva-q-text">What is the normal heart rate?</div></div>
+        <p class="viva-a">60–100 BPM for adults at rest. Athletes may have lower rates (40–60 BPM) due to a more efficient heart. Children's rates are naturally higher (70–120 BPM).</p>
+      </div>
+      <div class="viva-card rv">
+        <div class="viva-q"><span class="q-badge">Q3</span><div class="viva-q-text">How does stress affect the body?</div></div>
+        <p class="viva-a">Heart rate rises, blood pressure increases, muscles tighten, breathing speeds up, digestion slows, and sleep is disturbed. Chronic stress leads to heart disease and anxiety disorders.</p>
+      </div>
+      <div class="viva-card rv">
+        <div class="viva-q"><span class="q-badge">Q4</span><div class="viva-q-text">What are the real-world applications?</div></div>
+        <p class="viva-a">Smartwatch stress detection (Apple Watch, Fitbit), mental health apps (Calm, Headspace), hospital ICU monitoring, and workplace wellness programs all use this science.</p>
+      </div>
+      <div class="viva-card rv">
+        <div class="viva-q"><span class="q-badge">Q5</span><div class="viva-q-text">How is pulse measured manually?</div></div>
+        <p class="viva-a">Two fingers on the wrist (radial artery). Count beats for 15 seconds, multiply by 4. Example: 18 beats × 4 = 72 BPM. Measure immediately after activity for accuracy.</p>
+      </div>
+      <div class="viva-card rv">
+        <div class="viva-q"><span class="q-badge">Q6</span><div class="viva-q-text">Why record mood alongside BPM?</div></div>
+        <p class="viva-a">Mood data validates the heart rate readings. Matching self-reported stress with elevated BPM confirms the emotional–physical link and eliminates external variables.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ TEAM ══════════════ -->
+<section class="sec sec-alt" id="team">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-label">Our Team</span>
+      <h2 class="sec-title">MEET THE RESEARCHERS</h2>
+      <p class="sec-sub">The student team behind this Aptech competition project.</p>
+    </div>
+    <div class="team-grid">
+      <div class="team-card tc1 rv">
+        <div class="team-avatar av1"><i class="fa-solid fa-microscope" style="color:var(--c1)"></i></div>
+        <h4>Project Lead</h4>
+        <span class="team-role r1">RESEARCHER</span>
+        <p>Designed the full experiment, recruited volunteers, and managed data collection from start to finish.</p>
+      </div>
+      <div class="team-card tc2 rv">
+        <div class="team-avatar av2"><i class="fa-solid fa-chart-line" style="color:var(--c2)"></i></div>
+        <h4>Data Analyst</h4>
+        <span class="team-role r2">ANALYST</span>
+        <p>Recorded all BPM readings, performed the calculations, and built the observation comparison table.</p>
+      </div>
+      <div class="team-card tc3 rv">
+        <div class="team-avatar av3"><i class="fa-solid fa-pen-ruler" style="color:var(--c3)"></i></div>
+        <h4>Visual Designer</h4>
+        <span class="team-role r3">DESIGNER</span>
+        <p>Created all charts, graphs, and visual layouts — ensuring a professional, clear presentation.</p>
+      </div>
+      <div class="team-card tc4 rv">
+        <div class="team-avatar av4"><i class="fa-solid fa-file-pen" style="color:#f0c040"></i></div>
+        <h4>Report Writer</h4>
+        <span class="team-role r4">WRITER</span>
+        <p>Drafted the introduction, conclusion, and prepared all viva answers for the judges.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ CONTACT ══════════════ -->
+<section class="sec" id="contact">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-label">Get in Touch</span>
+      <h2 class="sec-title">CONTACT US</h2>
+    </div>
+    <div class="contact-wrap">
+      <div class="rv-l">
+        <h3>Have a question about<br>our project?</h3>
+        <p>We're happy to answer questions from judges, teachers, or fellow students about our experiment, methodology, or findings.</p>
+        <div class="contact-detail">
+          <div class="cd-icon"><i class="fa fa-school"></i></div>
+          <div class="cd-text"><strong>Institution</strong>Aptech Computer Education</div>
+        </div>
+        <div class="contact-detail">
+          <div class="cd-icon"><i class="fa fa-trophy"></i></div>
+          <div class="cd-text"><strong>Event</strong>Aptech Science Competition 2025</div>
+        </div>
+        <div class="contact-detail">
+          <div class="cd-icon"><i class="fa fa-book"></i></div>
+          <div class="cd-text"><strong>Subject</strong>Biology / Health Science</div>
+        </div>
+        <div class="contact-detail">
+          <div class="cd-icon"><i class="fa fa-calendar"></i></div>
+          <div class="cd-text"><strong>Year</strong>2025</div>
+        </div>
+      </div>
+      <div class="contact-form rv-r">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <input type="text" class="form-control-custom" placeholder="Full name"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control-custom" placeholder="your@email.com"/>
           </div>
         </div>
-        <div class="col-md-3">
-          <h6 class="fw-semibold mb-3">Research Sections</h6>
-          <ul class="list-unstyled small">
-            <li class="mb-2"><a href="#problem" class="text-decoration-none">Problem Statement</a></li>
-            <li class="mb-2"><a href="#significance" class="text-decoration-none">Background</a></li>
-            <li class="mb-2"><a href="#approach" class="text-decoration-none">Methodology</a></li>
-            <li class="mb-2"><a href="#gap" class="text-decoration-none">Research Gap</a></li>
-          </ul>
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <input type="text" class="form-control-custom" placeholder="Question about the project..."/>
         </div>
-        <div class="col-md-4">
-          <h6 class="fw-semibold mb-3">Contact & Collaboration</h6>
-          <ul class="list-unstyled small">
-            <li class="mb-2"><i class="bi bi-envelope me-2"></i> pi.stresslab@research.edu</li>
-            <li class="mb-2"><i class="bi bi-file-text me-2"></i> Pre-print: arXiv:2504.09783</li>
-            <li class="mb-2"><i class="bi bi-database me-2"></i> Multimodal Stress Dataset 2025</li>
-            <li class="mb-2"><i class="bi bi-trophy me-2"></i> Competition Ready | IRB Approved</li>
-          </ul>
+        <div class="form-group">
+          <label class="form-label">Message</label>
+          <textarea class="form-control-custom" placeholder="Write your message here..."></textarea>
         </div>
-      </div>
-      <hr class="my-4 opacity-25">
-      <div class="d-flex flex-wrap justify-content-between align-items-center pb-3">
-        <div class="small opacity-75">© 2025 Stress Detection using Heartbeat and Mood Analysis — CC BY-NC 4.0</div>
-        <div class="d-flex gap-3 small"><a href="#" class="text-decoration-none">Privacy</a><a href="#" class="text-decoration-none">Citation</a><a href="#" class="text-decoration-none">Accessibility</a></div>
+        <button class="submit-btn" onclick="submitForm()"><i class="fa fa-paper-plane"></i> Send Message</button>
+        <div class="form-success" id="formSuccess"><i class="fa fa-circle-check" style="margin-right:8px"></i>Message sent! We'll get back to you soon.</div>
       </div>
     </div>
-  </footer>
-
-  <!-- Toast Notification -->
-  <div id="toastMsg" class="toast-notification">
-    <i class="bi bi-check-circle-fill text-success fs-5"></i>
-    <span id="toastText">Copied to clipboard!</span>
   </div>
+</section>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script>
-    AOS.init({ duration: 800, once: true, offset: 50 });
-    
-    function createFloatingHearts() {
-      const container = document.getElementById('floatingHearts');
-      if(!container) return;
-      const icons = ['❤️', '💓', '💖', '💗', '💕'];
-      for(let i=0; i<30; i++) {
-        let span = document.createElement('span');
-        span.innerHTML = icons[Math.floor(Math.random() * icons.length)];
-        span.style.left = Math.random() * 100 + '%';
-        span.style.fontSize = (Math.random() * 1 + 0.6) + 'rem';
-        span.style.animationDuration = (Math.random() * 10 + 8) + 's';
-        span.style.animationDelay = Math.random() * 12 + 's';
-        container.appendChild(span);
-      }
-    }
-    createFloatingHearts();
-    
-    function showToast(message, isSuccess = true) {
-      const toast = document.getElementById('toastMsg');
-      const toastText = document.getElementById('toastText');
-      const icon = toast.querySelector('i');
-      toastText.textContent = message;
-      if(isSuccess) {
-        icon.className = 'bi bi-check-circle-fill text-success fs-5';
-        toast.style.borderLeftColor = '#2A9D8F';
-      } else {
-        icon.className = 'bi bi-exclamation-triangle-fill text-warning fs-5';
-        toast.style.borderLeftColor = '#E76F51';
-      }
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 3000);
-    }
-    
-    function downloadProposal() {
-      const content = `STRESS DETECTION USING HEARTBEAT AND MOOD ANALYSIS
-Complete Research Proposal
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <div class="footer-logo">STRESS<span style="color:var(--c2)">LAB</span></div>
+  <ul class="footer-links">
+    <li><a href="#project">Project</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#data">Data</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <p>Stress Detection via Heartbeat &amp; Mood Analysis &nbsp;·&nbsp; Aptech Science Competition 2025</p>
+  <p style="margin-top:6px;font-size:.75rem;opacity:.4">For Educational Use Only</p>
+</footer>
 
-Date: 2025
-Research Lab: StressDetect | BioMood Laboratory
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ── CURSOR ──
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+document.addEventListener('mousemove',e=>{
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+  setTimeout(()=>{ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px'},80);
+});
+document.querySelectorAll('a,button,.vol-card,.mode-btn,.gal-card,.proj-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2.5)';ring.style.transform='translate(-50%,-50%) scale(1.5)'});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';ring.style.transform='translate(-50%,-50%) scale(1)'});
+});
 
-ABSTRACT:
-Chronic stress affects over 75% of working adults globally. This research proposes a multimodal framework integrating physiological (HRV, PPG) and psychological (EMA mood reports) data streams. Our approach achieves 89% accuracy.
+// ── PARTICLE CANVAS ──
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W,H;
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}resize();
+window.addEventListener('resize',resize);
+function rr(a,b){return Math.random()*(b-a)+a}
+class P{constructor(){this.reset()}reset(){this.x=rr(0,W);this.y=rr(0,H);this.r=rr(.3,1.2);this.vx=rr(-.2,.2);this.vy=rr(-.2,.2);this.a=rr(.1,.4)}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset()}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(0,255,224,${this.a})`;ctx.fill()}}
+const ps=[];for(let i=0;i<90;i++)ps.push(new P());
+function lines(){for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const dx=ps[i].x-ps[j].x,dy=ps[i].y-ps[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<110){ctx.strokeStyle=`rgba(0,255,224,${.08*(1-d/110)})`;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(ps[i].x,ps[i].y);ctx.lineTo(ps[j].x,ps[j].y);ctx.stroke()}}}
+function loop(){ctx.clearRect(0,0,W,H);ps.forEach(p=>{p.update();p.draw()});lines();requestAnimationFrame(loop)}loop();
 
-RESEARCH OBJECTIVES:
-1. Cross-modal temporal alignment for sparse mood reports and dense heartbeat streams.
-2. Late-fusion deep learning architecture with cross-attention.
-3. 14-day longitudinal study (N=120 participants).
-4. Edge deployment on commercial wearables.
+// ── DEMO ──
+let curVol={calm:72,stressed:95},curMode='calm';
+function selectVol(el,c,s,name){
+  document.querySelectorAll('.vol-card').forEach(v=>v.classList.remove('active'));
+  el.classList.add('active');
+  curVol={calm:c,stressed:s};
+  updateBPM();
+}
+function setMode(m){
+  curMode=m;
+  document.getElementById('calmBtn').className='mode-btn'+(m==='calm'?' calm-active':'');
+  document.getElementById('stressBtn').className='mode-btn'+(m==='stressed'?' stress-active':'');
+  updateBPM();
+  const hbs=document.querySelectorAll('.hb');
+  hbs.forEach(h=>m==='stressed'?h.classList.add('fast'):h.classList.remove('fast'));
+}
+function updateBPM(){
+  const target=curMode==='calm'?curVol.calm:curVol.stressed;
+  const bv=document.getElementById('bpmVal');
+  const bs=document.getElementById('bpmState');
+  const bb=document.getElementById('bpmBar');
+  let cur=parseInt(bv.textContent)||72,step=target>cur?1:-1;
+  const iv=setInterval(()=>{if(cur===target){clearInterval(iv);return}cur+=step;bv.textContent=cur;},22);
+  if(curMode==='stressed'){
+    bv.classList.add('stressed');
+    bs.innerHTML='<i class="fa fa-bolt"></i> Stressed State';
+    bs.style.color='var(--c2)';
+    bb.classList.add('stressed');
+  } else {
+    bv.classList.remove('stressed');
+    bs.innerHTML='<i class="fa fa-circle-check"></i> Calm State';
+    bs.style.color='var(--c1)';
+    bb.classList.remove('stressed');
+  }
+}
 
-CONTACT: pi.stresslab@research.edu
-DOI: 10.1016/j.affcomp.2025.01.005`;
-      
-      const blob = new Blob([content], { type: 'text/plain' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Stress_Detection_Research_Proposal_2025.txt';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Proposal downloaded successfully!', true);
-      document.getElementById('actionMessage').innerHTML = 'Proposal downloaded! Check your downloads folder.';
-      setTimeout(() => document.getElementById('actionMessage').innerHTML = '', 3000);
+// ── 3D CARD TILT ──
+document.querySelectorAll('.proj-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=((e.clientX-r.left)/r.width)*100;
+    const y=((e.clientY-r.top)/r.height)*100;
+    card.style.setProperty('--mx',x+'%');
+    card.style.setProperty('--my',y+'%');
+  });
+});
+
+// ── CHART ──
+new Chart(document.getElementById('chart').getContext('2d'),{
+  type:'bar',
+  data:{
+    labels:['Person A','Person B','Person C'],
+    datasets:[
+      {label:'Calm BPM',data:[72,75,68],backgroundColor:'rgba(0,255,224,.15)',borderColor:'#00ffe0',borderWidth:2,borderRadius:8,borderSkipped:false},
+      {label:'Stressed BPM',data:[95,100,92],backgroundColor:'rgba(255,45,107,.15)',borderColor:'#ff2d6b',borderWidth:2,borderRadius:8,borderSkipped:false}
+    ]
+  },
+  options:{
+    responsive:true,
+    plugins:{
+      legend:{labels:{color:'#cdd6f4',font:{family:'Outfit',size:13,weight:'600'},padding:22}},
+      tooltip:{backgroundColor:'#0b1028',borderColor:'rgba(0,255,224,.15)',borderWidth:1,titleColor:'#00ffe0',bodyColor:'#cdd6f4',callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y} bpm`}}
+    },
+    scales:{
+      x:{ticks:{color:'#4a5578',font:{family:'Outfit',size:12}},grid:{color:'rgba(255,255,255,.03)'}},
+      y:{min:50,max:115,ticks:{color:'#4a5578',font:{family:'JetBrains Mono',size:11},callback:v=>v+' bpm'},grid:{color:'rgba(255,255,255,.05)'}}
     }
-    
-    function showCitation() {
-      const format = prompt('Select Citation Format:\n1 - APA\n2 - BibTeX\n3 - IEEE', '1');
-      let citation = '';
-      if (format === '2') {
-        citation = '@article{stressdetect2025,\n  author = {Stress Detection Research Lab},\n  title = {Stress Detection using Heartbeat and Mood Analysis},\n  journal = {International Journal of Affective Computing},\n  volume = {12},\n  number = {1},\n  pages = {45-62},\n  year = {2025},\n  doi = {10.1016/j.affcomp.2025.01.005}\n}';
-      } else if (format === '3') {
-        citation = '[1] S. D. Research Team, "Stress Detection using Heartbeat and Mood Analysis," International Journal of Affective Computing, vol. 12, no. 1, pp. 45-62, Jan. 2025.';
-      } else {
-        citation = 'Research Team, S. D. (2025). Stress Detection using Heartbeat and Mood Analysis. International Journal of Affective Computing, 12(1), 45-62.';
-      }
-      navigator.clipboard.writeText(citation).then(() => showToast('Citation copied!', true));
-    }
-    
-    function scrollToProblem() {
-      document.getElementById('problem').scrollIntoView({ behavior: 'smooth' });
-    }
-    
-    const sections = document.querySelectorAll("#problem, #significance, #approach, #gap, #home");
-    const navLinks = document.querySelectorAll(".navbar-nav .nav-link");
-    window.addEventListener("scroll", () => {
-      let current = "";
-      const scrollPos = window.scrollY + 200;
-      sections.forEach(section => {
-        if(section) {
-          const sectionTop = section.offsetTop;
-          const sectionHeight = section.offsetHeight;
-          if(scrollPos >= sectionTop && scrollPos < sectionTop + sectionHeight) current = section.id;
-        }
-      });
-      navLinks.forEach(link => {
-        link.classList.remove("active");
-        if(link.getAttribute("href")?.substring(1) === current) link.classList.add("active");
-      });
-    });
-  </script>
+  }
+});
+
+// ── CONTACT ──
+function submitForm(){
+  document.getElementById('formSuccess').style.display='block';
+  setTimeout(()=>document.getElementById('formSuccess').style.display='none',4000);
+}
+
+// ── NAV ──
+document.getElementById('burger').addEventListener('click',()=>document.getElementById('navLinks').classList.toggle('open'));
+
+// ── SCROLL REVEAL ──
+const rvEls=document.querySelectorAll('.rv,.rv-l,.rv-r');
+const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('go');obs.unobserve(e.target)}})},{threshold:.1});
+rvEls.forEach(el=>obs.observe(el));
+</script>
 </body>
 </html>
